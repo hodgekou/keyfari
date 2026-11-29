@@ -1,0 +1,5 @@
+# Git on Windows checks text files out with CRLF line endings by default, which breaks bash on
+# the shell scripts and fails `dotnet format --verify-no-changes`, since .editorconfig asks for LF.
+# Every text file here is checked out with LF on every system; binaries are detected and left alone.
+* text=auto eol=lf
+*.ico binary
