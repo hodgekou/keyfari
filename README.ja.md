@@ -4,7 +4,9 @@
 
 > **マウスの代わりに、キーボードを。**
 
-キーボードで Mac を操作できます。**⌘⇧Space（Command + Shift + スペース）** を押すと、すべてのディスプレイでボタンやリンク、メニュー項目の横に英字のラベルが表示されます。その文字を入力すると、対応する項目をクリックできます。
+キーボードで Mac や Windows PC を操作できます。Mac では **⌘⇧Space（Command + Shift + スペース）**、Windows では **Ctrl+Shift+Space（Ctrl + Shift + スペース）** を押すと、すべてのディスプレイでボタンやリンク、メニュー項目の横に英字のラベルが表示されます。その文字を入力すると、対応する項目をクリックできます。
+
+Keyfari は **macOS** と **Windows** に対応しています：[macOS にインストール](#macos) · [Windows にインストール](#windows)（プレビュー版）
 
 Keyfari は Vimac や Homerow の代わりに使える、無料のオープンソースアプリです。名前でボタンを探す、ページをスクロールする、Mission Control でウインドウを選ぶといった操作にも対応しています。「画面収録」を許可すると、画像内の文字やアプリが公開していないアイコンにもラベルが付きます。
 
@@ -13,6 +15,8 @@ Keyfari は Vimac や Homerow の代わりに使える、無料のオープン�
 | ![「プレビュー」のツールバーに付いたラベル](docs/images/hints-without-text-detection.png) | ![画像の文字にも付いたラベル](docs/images/hints-with-text-detection.png) |
 
 ## インストール
+
+### macOS
 
 Apple シリコンまたは Intel プロセッサ搭載の Mac で、**macOS 14 Sonoma 以降**が必要です。
 
@@ -34,9 +38,15 @@ brew install --cask hodgekou/keyfari/keyfari
 
 **直接ダウンロードする場合** — [最新リリース](https://github.com/hodgekou/keyfari/releases/latest)の **Assets** から `.dmg` ファイルをダウンロードします。ファイルを開き、**Keyfari** を「アプリケーション」フォルダにドラッグします。
 
-## Windows 版（プレビュー）
+### Windows
 
-別に開発している Windows 版をプレビュー公開しています。x64 と arm64 の Windows 10 22H2 と Windows 11 に対応しています。[リリースページ](https://github.com/hodgekou/keyfari/releases)にプレリリースとして公開しており、インストール、初回起動、既知の制限は [Windows 版の README](windows/README.md)（英語）をご覧ください。
+Windows 版はプレビュー版です。x64 と arm64 の Windows 10 22H2 と Windows 11 に対応しています。macOS 版とは別に開発しており、バージョン番号も別です。
+
+1. [リリースページ](https://github.com/hodgekou/keyfari/releases)で、**Keyfari for Windows** というタイトルの最新リリースを探します。**Pre-release** と表示されています。
+2. **Assets** から `Keyfari-win-x64-Setup.exe` をダウンロードします。Snapdragon など Arm プロセッサ搭載の PC では `Keyfari-win-arm64-Setup.exe` をダウンロードします。
+3. ダウンロードしたファイルを実行します。管理者権限は不要です。SmartScreen に「Windows によって PC が保護されました」と表示された場合は、「詳細情報」を選んでから「実行」を選びます。
+
+ショートカットは macOS 版と同じで、⌘ の代わりに Ctrl を使います。初回起動、ショートカット、既知の制限は [Windows 版の README](windows/README.md)（英語）をご覧ください。このページの残りの部分は macOS 版の説明です。
 
 ## 初回起動
 

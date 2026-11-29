@@ -4,7 +4,9 @@
 
 > **键盘代替鼠标**
 
-用键盘操作 Mac。按下 **⌘⇧Space（Command + Shift + 空格）**，所有显示器上的按钮、链接和菜单项旁都会出现字母标签。输入标签即可点击对应的项目。
+用键盘操作 Mac 或 Windows 电脑。在 Mac 上按 **⌘⇧Space（Command + Shift + 空格）**，在 Windows 上按 **Ctrl+Shift+Space（Ctrl + Shift + 空格）**，所有显示器上的按钮、链接和菜单项旁都会出现字母标签。输入标签即可点击对应的项目。
+
+Keyfari 支持 **macOS** 和 **Windows**：[在 macOS 上安装](#macos) · [在 Windows 上安装](#windows)（预览版）
 
 Keyfari 是 Vimac 和 Homerow 的免费开源替代工具。你还可以按名称查找控件、滚动页面，或在调度中心选择窗口。授予屏幕录制权限后，图片里的文字和应用没有提供的图标也能显示标签。
 
@@ -13,6 +15,8 @@ Keyfari 是 Vimac 和 Homerow 的免费开源替代工具。你还可以按名�
 | ![标签显示在“预览”的工具栏上](docs/images/hints-without-text-detection.png) | ![图片里的文字旁也出现了标签](docs/images/hints-with-text-detection.png) |
 
 ## 安装
+
+### macOS
 
 支持搭载 Apple 芯片或 Intel 处理器的 Mac，需要 **macOS 14 Sonoma 或更高版本**。
 
@@ -34,9 +38,15 @@ brew install --cask hodgekou/keyfari/keyfari
 
 **直接下载** — 在[最新发行版](https://github.com/hodgekou/keyfari/releases/latest)的 **Assets** 下下载 `.dmg` 文件。打开文件，将 **Keyfari** 拖入“应用程序”文件夹。
 
-## Windows 版（预览）
+### Windows
 
-单独开发的 Windows 版正在预览，支持 x64 和 arm64 的 Windows 10 22H2 与 Windows 11。它以预发行版（Pre-release）发布在[发行版页面](https://github.com/hodgekou/keyfari/releases)，安装、首次启动和已知限制见 [Windows 版说明](windows/README.md)（英文）。
+Windows 版目前是预览版，支持 x64 和 arm64 的 Windows 10 22H2 与 Windows 11。它和 macOS 版分开开发，版本号也各自独立。
+
+1. 在[发行版页面](https://github.com/hodgekou/keyfari/releases)找到标题为 **Keyfari for Windows** 的最新版本，它标有 **Pre-release**。
+2. 在 **Assets** 下下载 `Keyfari-win-x64-Setup.exe`；如果是 ARM 处理器的电脑（比如骁龙笔记本），下载 `Keyfari-win-arm64-Setup.exe`。
+3. 运行安装包，不需要管理员权限。如果 SmartScreen 提示"Windows 已保护你的电脑"，点击"更多信息"，再点击"仍要运行"。
+
+快捷键与 macOS 版相同，只是用 Ctrl 代替 ⌘。首次启动、快捷键和已知限制见 [Windows 版说明](windows/README.md)（英文）。本页其余部分介绍的是 macOS 版。
 
 ## 首次启动
 

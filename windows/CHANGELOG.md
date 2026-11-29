@@ -2,6 +2,12 @@
 
 All notable changes to Keyfari for Windows are recorded here. The macOS version keeps its own [changelog](../CHANGELOG.md); the two are numbered separately. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). Releases are tagged `windows-v` followed by the version.
 
+## [0.1.1] - 2026-11-29
+
+### Changed
+
+- The default shortcuts are now the same keys as on macOS, with Ctrl in place of Command: **Ctrl+Shift+Space** for hints, **Ctrl+Shift+/** for search and **Ctrl+Shift+J** for scrolling. They were Alt+;, Alt+/ and Alt+J. Settings from 0.1.0 that still have those three move to the new ones; if you changed any of them, all three stay as you set them.
+
 ## [0.1.0] - 2026-11-29
 
 The first preview of Keyfari for Windows, written for Windows from the start and sharing no code with the macOS version.

@@ -228,10 +228,10 @@ public class SettingsTests
     [Fact]
     public void ShortcutsAreWrittenTheWindowsWay()
     {
-        // The defaults, which are provisional until conflicts are measured on Windows.
-        Assert.Equal("Alt+;", Settings.DefaultHintShortcut.DisplayString);
-        Assert.Equal("Alt+/", Settings.DefaultSearchShortcut.DisplayString);
-        Assert.Equal("Alt+J", Settings.DefaultScrollShortcut.DisplayString);
+        // The defaults are the macOS ones with Ctrl in place of Command.
+        Assert.Equal("Ctrl+Shift+Space", Settings.DefaultHintShortcut.DisplayString);
+        Assert.Equal("Ctrl+Shift+/", Settings.DefaultSearchShortcut.DisplayString);
+        Assert.Equal("Ctrl+Shift+J", Settings.DefaultScrollShortcut.DisplayString);
         // Modifiers come in the order Windows writes them, whatever order they were pressed in.
         var all = new Shortcut(KeyCode.Up, Modifiers.Shift | Modifiers.Alt | Modifiers.Control | Modifiers.Win);
         Assert.Equal("Win+Ctrl+Alt+Shift+↑", all.DisplayString);

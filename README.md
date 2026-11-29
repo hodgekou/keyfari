@@ -4,7 +4,9 @@
 
 > **The keyboard instead of the mouse.**
 
-Navigate your Mac with the keyboard. Press **⌘⇧Space** to show letter labels on buttons, links and menu items across all displays. Type a label to click its target.
+Navigate your Mac or Windows PC with the keyboard. Press **⌘⇧Space** on a Mac, or **Ctrl+Shift+Space** on Windows, to show letter labels on buttons, links and menu items across all displays. Type a label to click its target.
+
+Keyfari runs on **macOS** and **Windows**: [install on macOS](#macos) · [install on Windows](#windows) (preview)
 
 Keyfari is a free, open-source alternative to Vimac and Homerow. It also lets you find controls by name, scroll pages and select windows in Mission Control. With Screen Recording access, labels also cover text inside images and icons that applications do not expose.
 
@@ -13,6 +15,8 @@ Keyfari is a free, open-source alternative to Vimac and Homerow. It also lets yo
 | ![Labels on the Preview toolbar](docs/images/hints-without-text-detection.png) | ![Additional labels on text inside the image](docs/images/hints-with-text-detection.png) |
 
 ## Install
+
+### macOS
 
 Requires **macOS 14 Sonoma or later** on Apple silicon or Intel.
 
@@ -34,9 +38,15 @@ brew install --cask hodgekou/keyfari/keyfari
 
 **Direct download** — Download the `.dmg` under **Assets** on the [latest release](https://github.com/hodgekou/keyfari/releases/latest). Open it and drag **Keyfari** into **Applications**.
 
-## Windows (preview)
+### Windows
 
-A separate Windows version for Windows 10 22H2 and Windows 11, on x64 and arm64, is in preview. It is published as pre-releases on the [releases page](https://github.com/hodgekou/keyfari/releases), and its installation, first launch and limitations are described in the [Windows README](windows/README.md).
+The Windows version is in preview. It runs on Windows 10 22H2 and Windows 11, on x64 and arm64, and is developed separately from the macOS version, with its own version numbers.
+
+1. On the [releases page](https://github.com/hodgekou/keyfari/releases), find the newest release titled **Keyfari for Windows**. It is marked **Pre-release**.
+2. Under **Assets**, download `Keyfari-win-x64-Setup.exe`, or `Keyfari-win-arm64-Setup.exe` on an Arm PC such as one with a Snapdragon processor.
+3. Run it. It needs no administrator rights. If SmartScreen says it protected your PC, choose **More info**, then **Run anyway**.
+
+The shortcuts are the macOS ones with Ctrl in place of ⌘. The [Windows README](windows/README.md) covers first launch, shortcuts and known limitations. The rest of this page describes the macOS version.
 
 ## First launch
 

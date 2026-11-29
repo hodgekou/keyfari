@@ -34,13 +34,13 @@ If you would rather not trust a download, [build it from the source](#building-f
 
 ## Shortcuts
 
-These defaults are provisional and may change before the first stable release. All of them can be changed in the settings.
+The defaults are the same keys as on macOS, with Ctrl in place of Command (⌘). All of them can be changed in the settings.
 
 | Action | Default shortcut | Next step |
 | --- | --- | --- |
-| Click or right-click | Alt+; | Type the label. Hold Shift on the last letter for a right-click. |
-| Find a control by name | Alt+/ | Type part of the name, select a match with the arrow keys and press Enter. |
-| Scroll | Alt+J | Press J to scroll down, K to scroll up and Esc to finish. |
+| Click or right-click | Ctrl+Shift+Space | Type the label. Hold Shift on the last letter for a right-click. |
+| Find a control by name | Ctrl+Shift+/ | Type part of the name, select a match with the arrow keys and press Enter. |
+| Scroll | Ctrl+Shift+J | Press J to scroll down, K to scroll up and Esc to finish. |
 
 Press **Esc** to cancel any mode.
 

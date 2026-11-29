@@ -18,7 +18,7 @@ public class SettingsJsonTests
             HintCornerRadius = 2,
             HintShortcut = new Shortcut(KeyCode.Of('h')!.Value, Modifiers.Control | Modifiers.Alt),
             SearchShortcut = new Shortcut(KeyCode.Slash, Modifiers.Win),
-            ScrollShortcut = new Shortcut(KeyCode.J, Modifiers.Control | Modifiers.Shift),
+            ScrollShortcut = new Shortcut(KeyCode.Of('k')!.Value, Modifiers.Control | Modifiers.Shift),
             PreviousDesktopShortcut = new Shortcut(KeyCode.Left, Modifiers.Control | Modifiers.Win),
             NextDesktopShortcut = new Shortcut(KeyCode.Right, Modifiers.Control | Modifiers.Win),
             RepeatClickShortcut = new Shortcut(KeyCode.Of('r')!.Value, Modifiers.Alt),
@@ -166,5 +166,41 @@ public class SettingsJsonTests
         var first = SettingsJson.Write(new Settings());
         first["scrollSpeed"] = JsonValue.Create(99);
         Assert.Equal(20, SettingsJson.Write(new Settings())["scrollSpeed"]?.GetValue<int>());
+    }
+
+    private static JsonObject WithModeShortcuts(Shortcut hint, Shortcut search, Shortcut scroll)
+    {
+        var json = SettingsJson.Write(new Settings());
+        json["hintShortcut"] = SettingsJson.Write(new Settings { HintShortcut = hint })["hintShortcut"]!.DeepClone();
+        json["searchShortcut"] = SettingsJson.Write(new Settings { SearchShortcut = search })["searchShortcut"]!.DeepClone();
+        json["scrollShortcut"] = SettingsJson.Write(new Settings { ScrollShortcut = scroll })["scrollShortcut"]!.DeepClone();
+        return json;
+    }
+
+    [Fact]
+    public void TheDefaultsOfTheFirstPreviewMoveToTodaysDefaults()
+    {
+        var json = WithModeShortcuts(
+            new Shortcut(KeyCode.Semicolon, Modifiers.Alt), new Shortcut(KeyCode.Slash, Modifiers.Alt), new Shortcut(KeyCode.J, Modifiers.Alt));
+
+        var settings = SettingsJson.Read(json);
+
+        Assert.Equal(Settings.DefaultHintShortcut, settings.HintShortcut);
+        Assert.Equal(Settings.DefaultSearchShortcut, settings.SearchShortcut);
+        Assert.Equal(Settings.DefaultScrollShortcut, settings.ScrollShortcut);
+    }
+
+    [Fact]
+    public void ShortcutsOfTheFirstPreviewAreKeptOnceOneWasChanged()
+    {
+        var hint = new Shortcut(KeyCode.Semicolon, Modifiers.Alt);
+        var search = new Shortcut(KeyCode.Slash, Modifiers.Alt);
+        var scroll = new Shortcut(KeyCode.J, Modifiers.Alt | Modifiers.Shift);
+
+        var settings = SettingsJson.Read(WithModeShortcuts(hint, search, scroll));
+
+        Assert.Equal(hint, settings.HintShortcut);
+        Assert.Equal(search, settings.SearchShortcut);
+        Assert.Equal(scroll, settings.ScrollShortcut);
     }
 }

@@ -24,10 +24,11 @@ public sealed record AppOverride(bool? CompatibilityMode = null)
 /// <summary>User preferences. Stored as one JSON document with camelCase keys.</summary>
 public sealed record Settings
 {
-    // The defaults are provisional until shortcut conflicts are measured on Windows (design doc, M0).
-    public static readonly Shortcut DefaultHintShortcut = new(KeyCode.Semicolon, Modifiers.Alt);
-    public static readonly Shortcut DefaultSearchShortcut = new(KeyCode.Slash, Modifiers.Alt);
-    public static readonly Shortcut DefaultScrollShortcut = new(KeyCode.J, Modifiers.Alt);
+    // The same keys as on macOS (⌘⇧Space, ⌘⇧/, ⌘⇧J), with Ctrl in place of Command as Windows
+    // shortcuts usually have it, so people who use both systems press the same keys on each.
+    public static readonly Shortcut DefaultHintShortcut = new(KeyCode.Space, Modifiers.Control | Modifiers.Shift);
+    public static readonly Shortcut DefaultSearchShortcut = new(KeyCode.Slash, Modifiers.Control | Modifiers.Shift);
+    public static readonly Shortcut DefaultScrollShortcut = new(KeyCode.J, Modifiers.Control | Modifiers.Shift);
 
     public string HintAlphabet { get; init; } = HintLabelGenerator.DefaultAlphabet;
     public double HintFontSize { get; init; } = 11;
@@ -214,7 +215,35 @@ public static class SettingsJson
         };
     }
 
-    public static Settings Read(JsonObject json)
+    /// <summary>The default mode shortcuts of 0.1.0, before they became the macOS keys with Ctrl for Command.</summary>
+    private static readonly Shortcut[] FirstPreviewShortcuts =
+    [
+        new(KeyCode.Semicolon, Modifiers.Alt),
+        new(KeyCode.Slash, Modifiers.Alt),
+        new(KeyCode.J, Modifiers.Alt),
+    ];
+
+    public static Settings Read(JsonObject json) => WithCurrentDefaultShortcuts(ReadFields(json));
+
+    /// <summary>
+    /// Settings saved by 0.1.0 hold its default shortcuts, since every shortcut is written out.
+    /// When all three are still those defaults, nobody chose them, so they move to today's defaults.
+    /// Once one of them was changed, all three are kept as they are: the others may have been
+    /// chosen around it.
+    /// </summary>
+    private static Settings WithCurrentDefaultShortcuts(Settings settings) =>
+        settings.HintShortcut == FirstPreviewShortcuts[0]
+        && settings.SearchShortcut == FirstPreviewShortcuts[1]
+        && settings.ScrollShortcut == FirstPreviewShortcuts[2]
+            ? settings with
+            {
+                HintShortcut = Settings.DefaultHintShortcut,
+                SearchShortcut = Settings.DefaultSearchShortcut,
+                ScrollShortcut = Settings.DefaultScrollShortcut,
+            }
+            : settings;
+
+    private static Settings ReadFields(JsonObject json)
     {
         var fallback = new Settings();
         return new Settings
