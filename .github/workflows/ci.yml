@@ -1,14 +1,13 @@
 name: CI
 
 # Runs on every pull request and on main. Each job answers one question, so a red check
-# says at a glance what is wrong.
+# says at a glance what is wrong. "CI result" sums them up and is what main requires.
 on:
   push:
     branches: [main]
     # The Windows version has its own workflows; a change to it alone needs no macOS checks.
     paths-ignore: ["windows/**", ".github/workflows/ci-windows.yml", ".github/workflows/release-windows.yml"]
   pull_request:
-    paths-ignore: ["windows/**", ".github/workflows/ci-windows.yml", ".github/workflows/release-windows.yml"]
   workflow_dispatch:
 
 permissions:
@@ -19,8 +18,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Every pull request runs this workflow, so that its result can be a required check on main.
+  # This job decides whether the change touches what the checks below cover; when it does not,
+  # they are skipped, and a skipped job counts as passed.
+  changes:
+    name: Decide what to check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      relevant: ${{ steps.diff.outputs.relevant }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # Pushes to main are already filtered by paths, and a manual run checks everything.
+          if [ "$EVENT" != pull_request ]; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # The checkout is the pull request merged into its base, so this lists what it changes.
+          changed="$(git diff --name-only "$BASE" HEAD)"
+          echo "$changed"
+          if grep -qvE '^(windows/|\.github/workflows/(ci|release)-windows\.yml$)' <<< "$changed"; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "relevant=false" >> "$GITHUB_OUTPUT"
+          fi
+
   test:
     name: Build and test
+    needs: changes
+    if: needs.changes.outputs.relevant == 'true'
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
@@ -34,6 +67,8 @@ jobs:
 
   lint:
     name: Lint and repository checks
+    needs: changes
+    if: needs.changes.outputs.relevant == 'true'
     runs-on: macos-latest
     timeout-minutes: 10
     steps:
@@ -45,6 +80,8 @@ jobs:
 
   package:
     name: Package the app
+    needs: changes
+    if: needs.changes.outputs.relevant == 'true'
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -73,9 +110,30 @@ jobs:
 
   scripts:
     name: Check shell scripts
+    needs: changes
+    if: needs.changes.outputs.relevant == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
       - name: Run ShellCheck
         run: shellcheck scripts/*.sh
+
+  # The one check main requires. It passes when every check above passed or was not needed.
+  result:
+    name: CI result
+    if: always()
+    needs: [changes, test, lint, package, scripts]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail if a check failed or was cancelled
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            case "$result" in
+              success | skipped) ;;
+              *) echo "::error::A check ended with: $result"; exit 1 ;;
+            esac
+          done
