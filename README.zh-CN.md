@@ -44,7 +44,9 @@ Windows 版目前是预览版，支持 x64 和 arm64 的 Windows 10 22H2 与 Win
 
 1. 在[发行版页面](https://github.com/hodgekou/keyfari/releases)找到标题为 **Keyfari for Windows** 的最新版本，它标有 **Pre-release**。
 2. 在 **Assets** 下下载 `Keyfari-win-x64-Setup.exe`；如果是 ARM 处理器的电脑（比如骁龙笔记本），下载 `Keyfari-win-arm64-Setup.exe`。
-3. 运行安装包，不需要管理员权限。如果 SmartScreen 提示"Windows 已保护你的电脑"，点击"更多信息"，再点击"仍要运行"。
+3. 运行安装包，不需要管理员权限。
+
+安装包没有代码签名，所以第一次运行时，Microsoft Defender SmartScreen 会拦下它，提示“Windows 已保护你的电脑”，发布者显示为“未知发布者”。这只说明 Windows 还不认识这个文件，点击“更多信息”，再点击“仍要运行”即可继续安装。
 
 快捷键与 macOS 版相同，只是用 Ctrl 代替 ⌘。首次启动、快捷键和已知限制见 [Windows 版说明](windows/README.md)（英文）。本页其余部分介绍的是 macOS 版。
 

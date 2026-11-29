@@ -23,7 +23,7 @@ Keyfari checks for updates daily and installs them itself. To remove it, open **
 
 ## First launch
 
-The installer is not code signed yet, so Microsoft Defender SmartScreen may stop it the first time with **Windows protected your PC**. This means only that Windows does not know the file yet.
+The installer is not code signed, so the first time Microsoft Defender SmartScreen stops it with **Windows protected your PC** and names the publisher as **Unknown publisher**. This means only that Windows does not know the file.
 
 1. Click **More info**.
 2. Click **Run anyway**.
