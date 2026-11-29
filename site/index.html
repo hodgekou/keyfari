@@ -112,6 +112,7 @@
 
   footer { border-top: 1px solid var(--line); padding: 28px 0 44px; color: var(--muted); font-size: 14.5px; }
   footer p { margin: 0 0 6px; }
+  footer h2 { font-size: 15px; margin: 18px 0 6px; color: var(--text); }
 
   @media (max-width: 760px) {
     body { font-size: 16px; }
@@ -144,6 +145,7 @@
         <a class="button" href="https://github.com/hodgekou/keyfari" data-i18n="source">View the source</a>
       </div>
       <p class="note" data-i18n="requires">Requires macOS 14 or later. Apple silicon and Intel.</p>
+      <p class="note" data-i18n-html="windowsNote">On Windows 10 or 11? A <a href="https://github.com/hodgekou/keyfari/blob/main/windows/README.md">preview for Windows</a> is available.</p>
     </div>
 
     <section>
@@ -256,6 +258,12 @@
 
   <footer>
     <p data-i18n-html="foot1">Keyfari is free software under the <a href="https://github.com/hodgekou/keyfari/blob/main/LICENSE">GPL-3.0</a> license.</p>
+    <!-- SignPath Foundation asks for this block, with these exact English words, on the home page. -->
+    <div id="code-signing-policy">
+      <h2>Code signing policy</h2>
+      <p>Free code signing provided by <a href="https://about.signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a></p>
+      <p data-i18n-html="signingRoles">For the Windows version. Committers and reviewers: <a href="https://github.com/hodgekou">hodgekou</a>. Approvers: <a href="https://github.com/hodgekou">hodgekou</a>. <a href="https://github.com/hodgekou/keyfari/blob/main/windows/README.md#privacy">Privacy</a>: the only network use is the update check.</p>
+    </div>
   </footer>
 </div>
 
@@ -276,6 +284,7 @@ const translations = {
     download: '下载 macOS 版',
     source: '查看源码',
     requires: '需要 macOS 14 或更高版本,支持 Apple 芯片与 Intel。',
+    windowsNote: '使用 Windows 10 或 11?可以试用 <a href="https://github.com/hodgekou/keyfari/blob/main/windows/README.md">Windows 预览版</a>。',
     detectTitle: '应用没有暴露的内容,它也能读',
     detectSub: '有些窗口不向系统提供任何内容信息,例如画布绘制的界面、游戏、远程桌面。Keyfari 在本机读取画面,为找到的文字打上标签。下图的窗口里是一张虚构应用的图片。',
     withoutTitle: '关闭文字识别。',
@@ -317,6 +326,7 @@ const translations = {
     brewNote: '安装后可以直接打开,按提示授予辅助功能权限即可。',
     dmgTerminal: '习惯用终端?可以改为运行一次下面的命令,代替第 2、3 步:',
     foot1: 'Keyfari 是自由软件,采用 <a href="https://github.com/hodgekou/keyfari/blob/main/LICENSE">GPL-3.0</a> 许可证。',
+    signingRoles: '适用于 Windows 版。提交者与审查者:<a href="https://github.com/hodgekou">hodgekou</a>。签名批准者:<a href="https://github.com/hodgekou">hodgekou</a>。<a href="https://github.com/hodgekou/keyfari/blob/main/windows/README.md#privacy">隐私</a>:唯一的网络请求是检查更新。',
   },
   ja: {
     launchTitle: 'Keyfari を初めて開くとき',
@@ -332,6 +342,7 @@ const translations = {
     download: 'macOS 版をダウンロード',
     source: 'ソースを見る',
     requires: 'macOS 14 以降が必要です。Apple シリコンと Intel に対応。',
+    windowsNote: 'Windows 10 または 11 をお使いの場合は、<a href="https://github.com/hodgekou/keyfari/blob/main/windows/README.md">Windows 版プレビュー</a>をお試しいただけます。',
     detectTitle: 'アプリが公開していない内容も読み取ります',
     detectSub: 'キャンバスで描かれた画面、ゲーム、リモートデスクトップなど、内容をシステムに伝えないウインドウがあります。Keyfari は Mac 上で画面を読み取り、見つけたテキストにラベルを付けます。下のウインドウは架空のアプリの画像です。',
     withoutTitle: 'テキスト検出なし。',
@@ -373,6 +384,7 @@ const translations = {
     brewNote: 'そのまま開けます。求められたらアクセシビリティを許可します。',
     dmgTerminal: 'ターミナルを使う場合は、手順 2 と 3 の代わりに次のコマンドを一度実行します。',
     foot1: 'Keyfari は <a href="https://github.com/hodgekou/keyfari/blob/main/LICENSE">GPL-3.0</a> ライセンスのフリーソフトウェアです。',
+    signingRoles: 'Windows 版が対象です。コミッターとレビュアー:<a href="https://github.com/hodgekou">hodgekou</a>。署名の承認者:<a href="https://github.com/hodgekou">hodgekou</a>。<a href="https://github.com/hodgekou/keyfari/blob/main/windows/README.md#privacy">プライバシー</a>:通信はアップデートの確認だけです。',
   }
 };
 

@@ -1,8 +1,17 @@
-# Keeps the actions the workflows use up to date. The package itself has no dependencies.
+# Keeps the actions the workflows use, and the Windows version's NuGet packages, up to date.
+# Sparkle, the Swift package's one dependency, is updated by hand.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "Update"
+  # The release workflow installs the Velopack CLI at the version of the Velopack package,
+  # so updating the package updates both.
+  - package-ecosystem: nuget
+    directory: /windows
     schedule:
       interval: monthly
     commit-message:

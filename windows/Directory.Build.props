@@ -1,0 +1,20 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Missing XML comments on public members are not errors; the comments explain why, not what. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- Lets the Windows projects build on macOS and Linux too, for CI checks and editing. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <WindowsTargetFramework>net10.0-windows10.0.19041.0</WindowsTargetFramework>
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-windows'))">10.0.19041.0</SupportedOSPlatformVersion>
+    <Version>0.1.1</Version>
+    <Product>Keyfari</Product>
+    <Company>Keyfari</Company>
+    <Copyright>Keyfari contributors, GPL-3.0-only</Copyright>
+  </PropertyGroup>
+</Project>

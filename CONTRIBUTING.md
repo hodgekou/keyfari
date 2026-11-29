@@ -52,7 +52,7 @@ Local builds use ad hoc signing by default. After a rebuild macOS may ask for pe
 
 ## What CI checks
 
-Every pull request runs four jobs:
+Every pull request that touches more than `windows/` runs four jobs (the Windows checks are [below](#windows)):
 
 - **Build and test**: the package builds without warnings and the unit tests pass.
 - **Lint and repository checks**: `scripts/lint.sh` and `scripts/check-repo.sh`.
@@ -142,6 +142,24 @@ rm ~/keyfari-signing.p12
 ```
 
 The release workflow then signs with it through `scripts/import-signing-certificate.sh`. Without the secrets it signs ad hoc and says so. The certificate must stay the same from release to release: a new one makes every installed copy ask for its permissions once more.
+
+## Windows
+
+The Windows version lives in `windows/`, written in C# with .NET 10 and WPF. It shares no code with the macOS version, so a change to one platform does not touch the other; the pull request template asks whether the other platform needs the same change. [Its README](windows/README.md) covers installing and the project layout.
+
+You need the .NET 10 SDK named in `windows/global.json`. Running the app needs Windows 10 22H2 or later. From the repository root, in PowerShell:
+
+```powershell
+windows/scripts/build.ps1      # build with warnings as errors
+windows/scripts/test.ps1       # run the unit tests and check the formatting (-Fix applies it)
+windows/scripts/package.ps1    # publish a self-contained build and pack an installer with Velopack
+```
+
+Pull requests that touch `windows/` run `.github/workflows/ci-windows.yml` instead of the macOS jobs: a build with warnings as errors and the unit tests, `dotnet format --verify-no-changes`, `scripts/check-repo.sh`, ShellCheck on the Windows scripts, and self-contained builds for x64 and arm64 kept with the run for a week.
+
+The conventions match the macOS ones: every `.cs`, `.ps1` and project file starts with the SPDX identifier (as an XML comment in `.csproj`, `.props` and `.xaml` files), and interface text goes into `windows/src/Keyfari.Core/Settings/Localization.Table.cs` or `windows/src/Keyfari.Core/Settings/Localization.Modes.cs` with the English text as the key. `scripts/check-repo.sh` checks both, and that every translation is used.
+
+To release, add a section for the new version to `windows/CHANGELOG.md`, set the same `<Version>` in `windows/Directory.Build.props`, get both onto `main`, then tag that commit `windows-v` plus the version: `git tag windows-v0.1.0 && git push origin windows-v0.1.0`. `.github/workflows/release-windows.yml` checks that the three agree, builds x64 and arm64, packs them with Velopack and publishes a GitHub pre-release that never becomes the latest release, so the macOS download links keep pointing at macOS. Code signing through SignPath stays off until the repository variable `SIGNPATH_ENABLED` is `true`; the workflow file lists the other variables and the secret it needs.
 
 ## Licence
 

@@ -1,0 +1,232 @@
+name: Release for Windows
+
+# Pushing a tag such as windows-v0.1.0 builds Keyfari for Windows for x64 and arm64, packs each
+# with Velopack and publishes them as a GitHub prerelease. The macOS release runs on v* tags;
+# GitHub matches tag filters from the start, so neither workflow starts the other.
+on:
+  push:
+    tags: ["windows-v*"]
+
+permissions:
+  # To create the release.
+  contents: write
+  # The SignPath action reads the uploaded artifact with the job's token.
+  actions: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  RIDS: win-x64 win-arm64
+
+jobs:
+  release:
+    name: Build and publish (Windows)
+    runs-on: windows-latest
+    # Generous because a signed release waits for the maintainer to approve it in SignPath.
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: windows/global.json
+
+      - name: Read the version from the tag
+        run: echo "VERSION=${GITHUB_REF_NAME#windows-v}" >> "$GITHUB_ENV"
+
+      - name: Check that the tag, the changelog and the project agree
+        run: |
+          if ! [[ "$GITHUB_REF_NAME" =~ ^windows-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::The tag $GITHUB_REF_NAME is not of the form windows-v1.2.3"
+            exit 1
+          fi
+          if ! grep -q "^## \[$VERSION\]" windows/CHANGELOG.md; then
+            echo "::error::windows/CHANGELOG.md has no section for $VERSION"
+            exit 1
+          fi
+          project_version="$(sed -nE 's/.*<Version>([^<]+)<\/Version>.*/\1/p' windows/Directory.Build.props | head -n 1)"
+          if [ "$project_version" != "$VERSION" ]; then
+            echo "::error::windows/Directory.Build.props says version $project_version, but the tag says $VERSION"
+            exit 1
+          fi
+
+      # The dotnet commands run inside windows/ so that windows/global.json picks the SDK and
+      # the test runner (Microsoft.Testing.Platform).
+      - name: Test
+        working-directory: windows
+        run: dotnet test --project tests/Keyfari.Core.Tests -c Release
+
+      - name: Publish self-contained builds
+        working-directory: windows
+        run: |
+          # Self-contained, so users need not install the .NET Desktop Runtime first.
+          for rid in $RIDS; do
+            dotnet publish src/Keyfari.App/Keyfari.App.csproj -c Release \
+              -r "$rid" --self-contained -o "../build/windows/publish/$rid"
+          done
+
+      # Signing is off until SignPath Foundation accepts the project, which needs a release in
+      # the form to be signed first. Set the repository variable SIGNPATH_ENABLED to true then.
+      # Only Keyfari's own binaries are signed: the .NET runtime is already signed by Microsoft,
+      # and SignPath Foundation signs only what the project builds from its own source.
+      - name: Collect Keyfari's binaries for signing
+        if: vars.SIGNPATH_ENABLED == 'true'
+        run: |
+          for rid in $RIDS; do
+            mkdir -p "build/windows/unsigned/$rid"
+            cp "build/windows/publish/$rid"/Keyfari.exe "build/windows/publish/$rid"/Keyfari*.dll "build/windows/unsigned/$rid/"
+          done
+          find build/windows/unsigned -type f
+
+      - name: Upload the binaries for signing
+        id: upload-binaries
+        if: vars.SIGNPATH_ENABLED == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-binaries
+          path: build/windows/unsigned
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Sign the binaries
+        if: vars.SIGNPATH_ENABLED == 'true'
+        uses: SignPath/github-action-submit-signing-request@v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          # Empty means the project's default artifact configuration.
+          artifact-configuration-slug: ${{ vars.SIGNPATH_BINARIES_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ steps.upload-binaries.outputs.artifact-id }}
+          wait-for-completion: true
+          # Every signing request waits for the maintainer's manual approval.
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: build/windows/signed
+
+      - name: Replace the unsigned binaries with the signed ones
+        if: vars.SIGNPATH_ENABLED == 'true'
+        run: |
+          # Every file sent must come back, or the release would mix signed and unsigned files.
+          (cd build/windows/unsigned && find . -type f) | while IFS= read -r file; do
+            if [ ! -f "build/windows/signed/$file" ]; then
+              echo "::error::SignPath returned no signed copy of $file"
+              exit 1
+            fi
+            cp "build/windows/signed/$file" "build/windows/publish/$file"
+          done
+
+      - name: Write the release notes
+        run: |
+          windows/scripts/release-notes.sh "$VERSION" > build/windows/notes.md
+          windows/scripts/release-notes.sh "$VERSION" --changes-only > build/windows/changes.md
+
+      - name: Install the Velopack CLI
+        run: |
+          # The CLI must match the Velopack library the app is built with.
+          vpk_version="$(sed -nE 's/.*Include="Velopack" Version="([^"]+)".*/\1/p' windows/Directory.Packages.props)"
+          if [ -z "$vpk_version" ]; then
+            echo "::error::windows/Directory.Packages.props names no Velopack version"
+            exit 1
+          fi
+          cd windows
+          dotnet tool install vpk --version "$vpk_version" --tool-path ../build/windows/tools
+
+      - name: Pack with Velopack
+        env:
+          # vpk reads the token from VPK_TOKEN, which keeps it off the command line.
+          VPK_TOKEN: ${{ github.token }}
+        run: |
+          # Each architecture is its own channel, so an installed copy only ever updates to
+          # packages for its own architecture.
+          for rid in $RIDS; do
+            # The previous release lets vpk build a delta package, which makes updates smaller.
+            # The first release has none, so a failure here only costs the delta.
+            build/windows/tools/vpk download github --repoUrl "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --channel "$rid" --pre --outputDir build/windows/releases \
+              || echo "::warning::No previous $rid release was downloaded, so there is no delta package"
+            build/windows/tools/vpk pack --packId Keyfari --packVersion "$VERSION" --packTitle Keyfari \
+              --packAuthors "Keyfari contributors" --packDir "build/windows/publish/$rid" --mainExe Keyfari.exe \
+              --icon windows/src/Keyfari.App/Assets/Keyfari.ico --runtime "$rid" --channel "$rid" \
+              --releaseNotes build/windows/changes.md --outputDir build/windows/releases
+          done
+          ls -l build/windows/releases
+
+      # Velopack builds Setup.exe during pack, so it is signed in a second request. The update
+      # program Velopack puts inside the package is its own unsigned binary; SignPath Foundation
+      # allows unsigned upstream binaries in a signed package.
+      - name: Collect the installers for signing
+        if: vars.SIGNPATH_ENABLED == 'true'
+        run: |
+          mkdir -p build/windows/unsigned-setup
+          for rid in $RIDS; do
+            cp "build/windows/releases/Keyfari-$rid-Setup.exe" build/windows/unsigned-setup/
+          done
+
+      - name: Upload the installers for signing
+        id: upload-setup
+        if: vars.SIGNPATH_ENABLED == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-setup
+          path: build/windows/unsigned-setup
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Sign the installers
+        if: vars.SIGNPATH_ENABLED == 'true'
+        uses: SignPath/github-action-submit-signing-request@v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_SETUP_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ steps.upload-setup.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: build/windows/signed-setup
+
+      - name: Replace the unsigned installers with the signed ones
+        if: vars.SIGNPATH_ENABLED == 'true'
+        run: |
+          for rid in $RIDS; do
+            signed="build/windows/signed-setup/Keyfari-$rid-Setup.exe"
+            if [ ! -f "$signed" ]; then
+              echo "::error::SignPath returned no signed copy of Keyfari-$rid-Setup.exe"
+              exit 1
+            fi
+            cp "$signed" build/windows/releases/
+          done
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Only this version's files: the output folder also holds the previous release that
+          # vpk downloaded for the delta.
+          assets=()
+          for rid in $RIDS; do
+            for file in "Keyfari-$VERSION-$rid-full.nupkg" "Keyfari-$rid-Setup.exe" "releases.$rid.json"; do
+              if [ ! -f "build/windows/releases/$file" ]; then
+                echo "::error::Velopack did not produce $file"
+                exit 1
+              fi
+              assets+=("build/windows/releases/$file")
+            done
+            # The delta exists from the second release on; the portable zip is optional.
+            for file in "Keyfari-$VERSION-$rid-delta.nupkg" "Keyfari-$rid-Portable.zip"; do
+              if [ -f "build/windows/releases/$file" ]; then
+                assets+=("build/windows/releases/$file")
+              fi
+            done
+          done
+          # The macOS links in the READMEs and on the site point at /releases/latest. A prerelease
+          # is never "latest", but --latest=false also holds once the Windows version leaves the
+          # preview and drops --prerelease, so a Windows release can never take that link over.
+          gh release create "$GITHUB_REF_NAME" "${assets[@]}" \
+            --prerelease --latest=false \
+            --title "Keyfari for Windows $VERSION" --notes-file build/windows/notes.md

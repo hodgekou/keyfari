@@ -9,3 +9,13 @@ DerivedData/
 *private-key*
 *.pem
 *.p12
+
+# Local design notes and prototypes, kept off the repository.
+docs/design/
+
+# .NET build output of the Windows version.
+windows/**/bin/
+windows/**/obj/
+windows/**/*.user
+windows/.vs/
+windows/**/TestResults/
