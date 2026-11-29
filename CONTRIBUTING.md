@@ -59,6 +59,8 @@ Every pull request that touches more than `windows/` runs four jobs (the Windows
 - **Package the app**: a universal release build is assembled, signed ad hoc and packed into a disk image. The image is kept with the run for a week, so a change can be tried without building it.
 - **Check shell scripts**: ShellCheck on `scripts/*.sh`.
 
+`main` only takes changes through pull requests, and only once **CI result** and **CI for Windows result** pass. Each sums up its workflow: a platform's checks that a change does not need are skipped and count as passed.
+
 ## Conventions
 
 - **Swift 6 language mode** with strict concurrency. UI and mode state live on the main actor; accessibility calls are blocking cross-process requests and never run on the main thread.
