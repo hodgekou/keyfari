@@ -107,6 +107,21 @@ iconutil -c icns /tmp/AppIcon.iconset -o Resources/AppIcon.icns
 
 The `Release` workflow first checks that the tag has a section in the changelog, then builds a universal app, signs the update and adds it to the update feed, packs it into a disk image, publishes a GitHub release with that section as its notes, and points `Casks/keyfari.rb` at the new image. Last, `scripts/sync-tap.sh` copies the cask to [the public Homebrew tap](https://github.com/hodgekou/homebrew-keyfari), so new installations get the latest disk image. That needs the repository secret `HOMEBREW_TAP_TOKEN`, a token that may write to the tap; without it the workflow says so and the cask has to be copied by hand.
 
+### The deploy key
+
+`main` takes no direct pushes, so the workflows commit the cask and the feed with a deploy key, the one actor the ruleset lets push to `main`. `scripts/push-to-main.sh` uses it for that one push; unlike the job's own token, a push made with it starts the `Site` workflow, which publishes the new feed. The private half is the repository secret `MAIN_DEPLOY_KEY`. Without it the step fails after the release is published; set the key up and run `Update feed` with the version.
+
+To set it up once, as a maintainer:
+
+```sh
+ssh-keygen -t ed25519 -N "" -C "Keyfari release workflows" -f ~/keyfari-deploy-key   # outside the repository
+gh repo deploy-key add ~/keyfari-deploy-key.pub --repo hodgekou/keyfari --allow-write --title "Release workflows"
+gh secret set MAIN_DEPLOY_KEY --repo hodgekou/keyfari < ~/keyfari-deploy-key
+rm ~/keyfari-deploy-key ~/keyfari-deploy-key.pub
+```
+
+Then add the key as a bypass actor (Deploy keys) in the `Protect main` ruleset.
+
 ### The update key
 
 Installed copies only accept an update that is signed with the project's EdDSA key. The public half is `SUPublicEDKey` in `Resources/Info.plist`; the private half is the repository secret `SPARKLE_PRIVATE_KEY` and must never be committed. The workflow runs `scripts/publish-feed.sh`, which signs the disk image, checks the signature against the public key, and adds the release to `site/appcast.xml`, the feed the app reads from the project's site. If a release went out while the key was missing or wrong, run the `Update feed` workflow by hand with the version to do that part again.

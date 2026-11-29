@@ -8,8 +8,6 @@ on:
 
 permissions:
   contents: write
-  # To start the workflow that publishes the update feed with the site.
-  actions: write
 
 jobs:
   release:
@@ -72,6 +70,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          MAIN_DEPLOY_KEY: ${{ secrets.MAIN_DEPLOY_KEY }}
         run: |
           # The disk image is kept aside: checking out main replaces the working tree's scripts.
           cp "build/Keyfari-$VERSION.dmg" "$RUNNER_TEMP/"
@@ -83,10 +82,8 @@ jobs:
           git config user.name "hz.kou"
           git config user.email "49755533+hodgekou@users.noreply.github.com"
           git commit -m "Point the cask and the update feed at $VERSION"
-          git push origin main
-          # A push made by a workflow does not start other workflows, so the site, which
-          # carries the feed, is published by asking for it.
-          gh workflow run site.yml --ref main
+          # The push starts the workflow that publishes the site, which carries the feed.
+          scripts/push-to-main.sh
 
       - name: Copy the cask to the Homebrew tap
         env:
