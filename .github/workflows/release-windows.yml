@@ -93,7 +93,7 @@ jobs:
 
       - name: Sign the binaries
         if: vars.SIGNPATH_ENABLED == 'true'
-        uses: SignPath/github-action-submit-signing-request@v2
+        uses: SignPath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -178,7 +178,7 @@ jobs:
 
       - name: Sign the installers
         if: vars.SIGNPATH_ENABLED == 'true'
-        uses: SignPath/github-action-submit-signing-request@v2
+        uses: SignPath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
