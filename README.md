@@ -34,6 +34,10 @@ brew install --cask hodgekou/keyfari/keyfari
 
 **Direct download** — Download the `.dmg` under **Assets** on the [latest release](https://github.com/hodgekou/keyfari/releases/latest). Open it and drag **Keyfari** into **Applications**.
 
+## Windows (preview)
+
+A separate Windows version for Windows 10 22H2 and Windows 11, on x64 and arm64, is in preview. It is published as pre-releases on the [releases page](https://github.com/hodgekou/keyfari/releases), and its installation, first launch and limitations are described in the [Windows README](windows/README.md).
+
 ## First launch
 
 If you used the one-command installer or Homebrew, skip to step 4.

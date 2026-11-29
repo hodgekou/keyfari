@@ -1,0 +1,18 @@
+// Win32 APIs CsWin32 generates for this project, one per line.
+EnumDisplayMonitors
+GetMonitorInfo
+MONITORINFOF_PRIMARY
+GetDpiForMonitor
+MonitorFromPoint
+MonitorFromWindow
+GetForegroundWindow
+GetCursorPos
+SetWindowPos
+GetWindowLong
+SetWindowLong
+WINDOW_EX_STYLE
+HWND_TOPMOST
+WINDOWPOS
+STYLESTRUCT
+WM_WINDOWPOSCHANGING
+WM_STYLECHANGING

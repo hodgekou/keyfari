@@ -5,7 +5,10 @@ name: CI
 on:
   push:
     branches: [main]
+    # The Windows version has its own workflows; a change to it alone needs no macOS checks.
+    paths-ignore: ["windows/**", ".github/workflows/ci-windows.yml", ".github/workflows/release-windows.yml"]
   pull_request:
+    paths-ignore: ["windows/**", ".github/workflows/ci-windows.yml", ".github/workflows/release-windows.yml"]
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,15 @@
+// Win32 APIs CsWin32 generates for this project, one per line.
+GetDC
+ReleaseDC
+CreateCompatibleDC
+DeleteDC
+CreateDIBSection
+SelectObject
+DeleteObject
+BitBlt
+StretchBlt
+SetStretchBltMode
+SetBrushOrgEx
+GdiFlush
+GetSystemMetrics
+BITMAPINFO

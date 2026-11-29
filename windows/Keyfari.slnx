@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Keyfari.Accessibility/Keyfari.Accessibility.csproj" />
+    <Project Path="src/Keyfari.App/Keyfari.App.csproj" />
+    <Project Path="src/Keyfari.Core/Keyfari.Core.csproj" />
+    <Project Path="src/Keyfari.Input/Keyfari.Input.csproj" />
+    <Project Path="src/Keyfari.Modes/Keyfari.Modes.csproj" />
+    <Project Path="src/Keyfari.Overlay/Keyfari.Overlay.csproj" />
+    <Project Path="src/Keyfari.Vision/Keyfari.Vision.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Keyfari.Core.Tests/Keyfari.Core.Tests.csproj" />
+  </Folder>
+</Solution>

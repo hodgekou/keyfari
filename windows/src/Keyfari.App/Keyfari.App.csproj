@@ -1,0 +1,43 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>$(WindowsTargetFramework)</TargetFramework>
+    <RootNamespace>Keyfari.App</RootNamespace>
+    <AssemblyName>Keyfari</AssemblyName>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Keyfari.ico</ApplicationIcon>
+    <StartupObject>Keyfari.App.Program</StartupObject>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <!-- UI Automation uses the runtime's built-in COM interop, which trimming and native AOT remove. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishAot>false</PublishAot>
+    <!-- WPF0001: ThemeMode, which gives the windows the Fluent look of Windows 11, is marked experimental.
+         WFO0003: WinForms would rather set the DPI mode in code, but this is a WPF application and
+         only borrows the notification area icon; WPF reads the DPI awareness from the manifest. -->
+    <NoWarn>$(NoWarn);WPF0001;WFO0003</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- WinForms is here only for the notification area icon. Its global usings would make
+         WPF names such as Application and Button ambiguous everywhere else. -->
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Keyfari.Core/Keyfari.Core.csproj" />
+    <ProjectReference Include="../Keyfari.Modes/Keyfari.Modes.csproj" />
+    <PackageReference Include="Velopack" />
+    <PackageReference Include="Microsoft.Windows.CsWin32" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Made from site/icon.png; loaded at run time for the notification area and the windows. -->
+    <EmbeddedResource Include="Assets\Keyfari.ico" LogicalName="Keyfari.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The sounds are shared with the macOS version. -->
+    <Content Include="../../../Resources/Sounds/*.wav" Link="Sounds/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,16 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(WindowsTargetFramework)</TargetFramework>
+    <RootNamespace>Keyfari.Modes</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Keyfari.Core/Keyfari.Core.csproj" />
+    <ProjectReference Include="../Keyfari.Accessibility/Keyfari.Accessibility.csproj" />
+    <ProjectReference Include="../Keyfari.Input/Keyfari.Input.csproj" />
+    <ProjectReference Include="../Keyfari.Overlay/Keyfari.Overlay.csproj" />
+    <ProjectReference Include="../Keyfari.Vision/Keyfari.Vision.csproj" />
+  </ItemGroup>
+</Project>

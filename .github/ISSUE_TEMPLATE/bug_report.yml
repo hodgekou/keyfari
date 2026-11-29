@@ -2,6 +2,16 @@ name: Bug report
 description: Something does not work as it should
 labels: [bug]
 body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      description: The macOS and Windows versions are separate programs with their own version numbers.
+      options:
+        - macOS
+        - Windows
+    validations:
+      required: true
   - type: textarea
     id: what
     attributes:
@@ -25,8 +35,8 @@ body:
   - type: input
     id: macos
     attributes:
-      label: macOS version and Mac
-      placeholder: macOS 15.1, MacBook Air M2, one external display
+      label: System version and computer
+      placeholder: macOS 15.1, MacBook Air M2, one external display / Windows 11 24H2, x64, two displays at 100% and 150%
     validations:
       required: true
   - type: textarea
@@ -40,6 +50,6 @@ body:
     attributes:
       label: Log
       description: |
-        If you can, run this in Terminal, reproduce the problem and paste what it prints.
+        On macOS, if you can, run this in Terminal, reproduce the problem and paste what it prints.
         `log stream --predicate 'subsystem == "app.keyfari.Keyfari"'`
       render: text

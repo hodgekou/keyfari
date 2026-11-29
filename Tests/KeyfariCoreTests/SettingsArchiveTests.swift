@@ -63,6 +63,12 @@ import Testing
         }
     }
 
+    @Test func refusesAFileFromTheWindowsVersion() {
+        // Its shortcuts hold Windows scan codes, which would mean other keys here.
+        let windows = #"{"windowsFormat":1,"settings":{"scrollSpeed":35},"stableLabels":[]}"#
+        #expect(throws: SettingsArchive.ReadError.unreadable) { try SettingsArchive.read(Data(windows.utf8)) }
+    }
+
     @Test func aFileWithOnlySomeSettingsKeepsDefaultsForTheRest() throws {
         let data = Data(#"{"format":1,"settings":{"scrollSpeed":35},"stableLabels":[]}"#.utf8)
         let read = try SettingsArchive.read(data)
