@@ -13,8 +13,6 @@ on:
 
 permissions:
   contents: write
-  # To start the workflow that publishes the update feed with the site.
-  actions: write
 
 concurrency:
   group: update-feed
@@ -49,6 +47,7 @@ jobs:
       - name: Point the Homebrew cask and the update feed at the release
         env:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          MAIN_DEPLOY_KEY: ${{ secrets.MAIN_DEPLOY_KEY }}
         run: |
           scripts/publish-feed.sh "$VERSION" "$RUNNER_TEMP/Keyfari-$VERSION.dmg"
           git add Casks/keyfari.rb site/appcast.xml
@@ -59,8 +58,8 @@ jobs:
           git config user.name "hz.kou"
           git config user.email "49755533+hodgekou@users.noreply.github.com"
           git commit -m "Point the cask and the update feed at $VERSION"
-          git push origin main
-          gh workflow run site.yml --ref main
+          # The push starts the workflow that publishes the site, which carries the feed.
+          scripts/push-to-main.sh
 
       - name: Copy the cask to the Homebrew tap
         env:
