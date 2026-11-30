@@ -44,7 +44,9 @@ Windows 版はプレビュー版です。x64 と arm64 の Windows 10 22H2 と W
 
 1. [リリースページ](https://github.com/hodgekou/keyfari/releases)で、**Keyfari for Windows** というタイトルの最新リリースを探します。**Pre-release** と表示されています。
 2. **Assets** から `Keyfari-win-x64-Setup.exe` をダウンロードします。Snapdragon など Arm プロセッサ搭載の PC では `Keyfari-win-arm64-Setup.exe` をダウンロードします。
-3. ダウンロードしたファイルを実行します。管理者権限は不要です。SmartScreen に「Windows によって PC が保護されました」と表示された場合は、「詳細情報」を選んでから「実行」を選びます。
+3. ダウンロードしたファイルを実行します。管理者権限は不要です。
+
+インストーラーにはコード署名がないため、初回は Microsoft Defender SmartScreen が「Windows によって PC が保護されました」と表示して止め、発行元は「不明な発行元」と表示されます。これは Windows がこのファイルをまだ知らないというだけです。「詳細情報」を選んでから「実行」を選ぶと、インストールを続けられます。
 
 ショートカットは macOS 版と同じで、⌘ の代わりに Ctrl を使います。初回起動、ショートカット、既知の制限は [Windows 版の README](windows/README.md)（英語）をご覧ください。このページの残りの部分は macOS 版の説明です。
 

@@ -44,7 +44,9 @@ The Windows version is in preview. It runs on Windows 10 22H2 and Windows 11, on
 
 1. On the [releases page](https://github.com/hodgekou/keyfari/releases), find the newest release titled **Keyfari for Windows**. It is marked **Pre-release**.
 2. Under **Assets**, download `Keyfari-win-x64-Setup.exe`, or `Keyfari-win-arm64-Setup.exe` on an Arm PC such as one with a Snapdragon processor.
-3. Run it. It needs no administrator rights. If SmartScreen says it protected your PC, choose **More info**, then **Run anyway**.
+3. Run it. It needs no administrator rights.
+
+The installer is not code signed, so the first time Microsoft Defender SmartScreen stops it with **Windows protected your PC** and names the publisher as **Unknown publisher**. This means only that Windows does not know the file; choose **More info**, then **Run anyway**.
 
 The shortcuts are the macOS ones with Ctrl in place of ⌘. The [Windows README](windows/README.md) covers first launch, shortcuts and known limitations. The rest of this page describes the macOS version.
 
