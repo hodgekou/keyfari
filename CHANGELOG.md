@@ -4,6 +4,11 @@ All notable changes to Keyfari are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- **About Keyfari** and **GitHub Repository** in the menu: the About panel shows the version and a link to the repository, and the menu item opens it directly.
+- **More from hodgekou**, a submenu of the menu and a block in the new **About** pane of the settings, lists the author's other open-source projects and links to all of them. The links open in the browser; Keyfari itself requests nothing from them. The README and the landing page list them too.
+
 ### Changed
 
 - Installing with Homebrew no longer needs the first-launch steps: the cask removes the quarantine flag, so macOS opens Keyfari straight away. For the disk image, the README and the landing page also give a Terminal command that does the same as Open Anyway.

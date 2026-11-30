@@ -25,6 +25,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var settingsWindow: NSWindow?
     private var welcomeWindow: NSWindow?
     private var welcomeMenuItem: NSMenuItem?
+    private var aboutMenuItem: NSMenuItem?
+    private var repositoryMenuItem: NSMenuItem?
+    private var moreMenuItem: NSMenuItem?
     #if DEBUG
     private var debugTriggers: [DispatchSourceSignal] = []
     #endif
@@ -114,6 +117,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         welcomeMenuItem = welcome
         menu.delegate = self
         menu.addItem(.separator())
+        let about = NSMenuItem(title: "About Keyfari", action: #selector(showAbout), keyEquivalent: "")
+        about.image = Self.menuSymbol("info.circle")
+        about.target = self
+        menu.addItem(about)
+        aboutMenuItem = about
+        let repository = linkMenuItem(title: "GitHub Repository", url: ProductCatalog.own.repositoryURL)
+        repository.image = Self.menuSymbol("chevron.left.forwardslash.chevron.right")
+        menu.addItem(repository)
+        repositoryMenuItem = repository
+        // The other projects sit in a submenu of their own, so they are not taken for parts of Keyfari.
+        let more = NSMenuItem(title: "More from hodgekou", action: nil, keyEquivalent: "")
+        more.image = Self.menuSymbol("square.grid.2x2")
+        more.submenu = NSMenu()
+        menu.addItem(more)
+        moreMenuItem = more
+        menu.addItem(.separator())
         let quit = NSMenuItem(title: "Quit Keyfari", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(quit)
         quitMenuItem = quit
@@ -177,6 +196,61 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func checkForUpdates() {
         updates.checkNow()
+    }
+
+    // MARK: About and the other projects
+
+    /// The standard About panel, with the address of the repository as a link under the version.
+    @objc private func showAbout() {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        let font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
+        let credits = NSMutableAttributedString(
+            string: tr(ProductCatalog.own.tagline) + "\n\n",
+            attributes: [.font: font, .foregroundColor: NSColor.labelColor, .paragraphStyle: paragraph])
+        var link: [NSAttributedString.Key: Any] = [.font: font, .paragraphStyle: paragraph]
+        if let url = ProductCatalog.own.repositoryURL { link[.link] = url }
+        credits.append(NSAttributedString(string: ProductLinks.shortAddress(ProductCatalog.own.repository), attributes: link))
+
+        NSApp.activate(ignoringOtherApps: true)
+        NSApp.orderFrontStandardAboutPanel(options: [
+            .applicationName: ProductCatalog.own.name,
+            .applicationIcon: Brand.icon,
+            .applicationVersion: AppUpdater.currentVersion,
+            // The build number is the same as the version, so it is not shown a second time.
+            .version: "",
+            .credits: credits,
+        ])
+    }
+
+    /// A menu item that opens an address in the browser.
+    private func linkMenuItem(title: String, url: URL?) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: #selector(openLink(_:)), keyEquivalent: "")
+        item.target = self
+        item.representedObject = url
+        return item
+    }
+
+    @objc private func openLink(_ sender: NSMenuItem) {
+        ProductLinks.open(sender.representedObject as? URL)
+    }
+
+    /// Fills the submenu of the other projects. Called each time the menu opens, so it follows the language.
+    private func refreshMoreMenu() {
+        guard let submenu = moreMenuItem?.submenu else { return }
+        submenu.removeAllItems()
+        for product in ProductCatalog.siblings {
+            let item = linkMenuItem(title: product.name, url: product.repositoryURL)
+            let tagline = tr(product.tagline)
+            if #available(macOS 14.4, *) {
+                item.subtitle = tagline
+            } else {
+                item.toolTip = tagline
+            }
+            submenu.addItem(item)
+        }
+        submenu.addItem(.separator())
+        submenu.addItem(linkMenuItem(title: tr("All projects by hodgekou"), url: ProductCatalog.authorProfileURL))
     }
 
     @objc private func openSettings() {
@@ -348,6 +422,10 @@ extension AppDelegate: NSMenuDelegate {
         settingsMenuItem?.title = tr("Settings…")
         updateMenuItem?.title = tr("Check for Updates…")
         welcomeMenuItem?.title = tr("Welcome Guide…")
+        aboutMenuItem?.title = tr("About Keyfari")
+        repositoryMenuItem?.title = tr("GitHub Repository")
+        moreMenuItem?.title = tr("More from hodgekou")
+        refreshMoreMenu()
         quitMenuItem?.title = tr("Quit Keyfari")
         guard let item = ignoreMenuItem else { return }
         let frontmost = NSWorkspace.shared.frontmostApplication

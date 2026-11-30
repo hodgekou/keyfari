@@ -4,7 +4,7 @@ import Observation
 import SwiftUI
 
 enum SettingsPane: String, CaseIterable, Identifiable {
-    case general, hints, labels, scrolling, desktops, stats
+    case general, hints, labels, scrolling, desktops, stats, about
 
     var id: String { rawValue }
 
@@ -16,6 +16,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .scrolling: "Scrolling"
         case .desktops: "Desktops"
         case .stats: "Stats"
+        case .about: "About"
         }
     }
 
@@ -27,6 +28,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .scrolling: "Speed and direction"
         case .desktops: "Desktops and Mission Control"
         case .stats: "Activity counts that stay on this Mac"
+        case .about: "This project and more from hodgekou"
         }
     }
 
@@ -38,6 +40,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .scrolling: "arrow.up.arrow.down"
         case .desktops: "rectangle.3.group.fill"
         case .stats: "chart.bar.fill"
+        case .about: "info.circle.fill"
         }
     }
 
@@ -49,6 +52,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .scrolling: Color(red: 0.06, green: 0.65, blue: 0.47)
         case .desktops: Color(red: 0.03, green: 0.60, blue: 0.75)
         case .stats: Color(red: 0.22, green: 0.58, blue: 0.42)
+        case .about: Color(red: 0.45, green: 0.40, blue: 0.85)
         }
     }
 }
