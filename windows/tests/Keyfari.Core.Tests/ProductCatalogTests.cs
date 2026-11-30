@@ -23,6 +23,15 @@ public class ProductCatalogTests
             Assert.Equal(Uri.UriSchemeHttps, address!.Scheme);
             Assert.Equal("github.com", address.Host);
         }
+        // The exact pairs, so a mistyped address cannot pass for a valid one.
+        var expected = new Dictionary<string, string>
+        {
+            ["Doorman"] = "https://github.com/hodgekou/doorman",
+            ["Keyfari"] = "https://github.com/hodgekou/keyfari",
+            ["GitDiff"] = "https://github.com/hodgekou/gitdiff",
+            ["weread2notion-AI"] = "https://github.com/hodgekou/weread2notion-AI",
+        };
+        Assert.Equal(expected, ProductCatalog.All.ToDictionary(product => product.Name, product => product.Repository));
         Assert.Equal("https://github.com/hodgekou/keyfari", ProductCatalog.Own.Repository);
         Assert.Equal("https://github.com/hodgekou", ProductCatalog.AuthorProfile);
         Assert.EndsWith("/" + ProductCatalog.Author, ProductCatalog.AuthorProfile, StringComparison.Ordinal);

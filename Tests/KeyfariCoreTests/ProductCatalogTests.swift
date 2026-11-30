@@ -20,6 +20,14 @@ import Testing
             #expect(product.repositoryURL?.scheme == "https")
             #expect(product.repositoryURL?.host == "github.com")
         }
+        // The exact pairs, so a mistyped address cannot pass for a valid one.
+        let expected = [
+            "Doorman": "https://github.com/hodgekou/doorman",
+            "Keyfari": "https://github.com/hodgekou/keyfari",
+            "GitDiff": "https://github.com/hodgekou/gitdiff",
+            "weread2notion-AI": "https://github.com/hodgekou/weread2notion-AI",
+        ]
+        #expect(Dictionary(uniqueKeysWithValues: ProductCatalog.all.map { ($0.name, $0.repository) }) == expected)
         #expect(ProductCatalog.own.repository == "https://github.com/hodgekou/keyfari")
         #expect(ProductCatalog.authorProfileURL?.absoluteString == "https://github.com/hodgekou")
         #expect(ProductCatalog.authorProfile.hasSuffix("/" + ProductCatalog.author))
