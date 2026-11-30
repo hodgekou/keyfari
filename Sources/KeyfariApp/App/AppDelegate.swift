@@ -28,6 +28,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var aboutMenuItem: NSMenuItem?
     private var repositoryMenuItem: NSMenuItem?
     private var moreMenuItem: NSMenuItem?
+    private var siblingMenuItems: [(item: NSMenuItem, product: Product)] = []
+    private var allProjectsMenuItem: NSMenuItem?
     #if DEBUG
     private var debugTriggers: [DispatchSourceSignal] = []
     #endif
@@ -129,7 +131,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // The other projects sit in a submenu of their own, so they are not taken for parts of Keyfari.
         let more = NSMenuItem(title: "More from hodgekou", action: nil, keyEquivalent: "")
         more.image = Self.menuSymbol("square.grid.2x2")
-        more.submenu = NSMenu()
+        more.submenu = makeMoreMenu()
         menu.addItem(more)
         moreMenuItem = more
         menu.addItem(.separator())
@@ -235,22 +237,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ProductLinks.open(sender.representedObject as? URL)
     }
 
-    /// Fills the submenu of the other projects. Called each time the menu opens, so it follows the language.
-    private func refreshMoreMenu() {
-        guard let submenu = moreMenuItem?.submenu else { return }
-        submenu.removeAllItems()
+    /// The submenu of the other projects. Its items are made once, here: AppKit does not allow a
+    /// menu's structure to change while it opens, so later only their texts follow the language.
+    private func makeMoreMenu() -> NSMenu {
+        let submenu = NSMenu()
         for product in ProductCatalog.siblings {
             let item = linkMenuItem(title: product.name, url: product.repositoryURL)
-            let tagline = tr(product.tagline)
-            if #available(macOS 14.4, *) {
-                item.subtitle = tagline
-            } else {
-                item.toolTip = tagline
-            }
             submenu.addItem(item)
+            siblingMenuItems.append((item, product))
         }
         submenu.addItem(.separator())
-        submenu.addItem(linkMenuItem(title: tr("All projects by hodgekou"), url: ProductCatalog.authorProfileURL))
+        let all = linkMenuItem(title: "All projects by hodgekou", url: ProductCatalog.authorProfileURL)
+        submenu.addItem(all)
+        allProjectsMenuItem = all
+        refreshMoreMenuTexts()
+        return submenu
+    }
+
+    /// Puts the texts of the submenu into the current language.
+    private func refreshMoreMenuTexts() {
+        for entry in siblingMenuItems {
+            let tagline = tr(entry.product.tagline)
+            if #available(macOS 14.4, *) {
+                entry.item.subtitle = tagline
+            } else {
+                entry.item.toolTip = tagline
+            }
+        }
+        allProjectsMenuItem?.title = tr("All projects by hodgekou")
     }
 
     @objc private func openSettings() {
@@ -412,6 +426,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 extension AppDelegate: NSMenuDelegate {
+    /// Runs before the menu is shown, which is when AppKit lets a delegate bring a menu up to date.
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        refreshMoreMenuTexts()
+    }
+
     /// The frontmost application is still the one the user was in, because this app is an accessory.
     func menuWillOpen(_ menu: NSMenu) {
         // The shortcuts are user-defined, so they are shown as text rather than as key equivalents.
@@ -425,7 +444,6 @@ extension AppDelegate: NSMenuDelegate {
         aboutMenuItem?.title = tr("About Keyfari")
         repositoryMenuItem?.title = tr("GitHub Repository")
         moreMenuItem?.title = tr("More from hodgekou")
-        refreshMoreMenu()
         quitMenuItem?.title = tr("Quit Keyfari")
         guard let item = ignoreMenuItem else { return }
         let frontmost = NSWorkspace.shared.frontmostApplication

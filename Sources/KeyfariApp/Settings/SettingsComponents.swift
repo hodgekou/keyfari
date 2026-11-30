@@ -239,6 +239,8 @@ struct ProductRow: View {
             Button(tr("View on GitHub")) { ProductLinks.open(product.repositoryURL) }
                 .buttonStyle(.bordered)
                 .help(ProductLinks.shortAddress(product.repository))
+                // Every row has the same button, so VoiceOver is told which project each one opens.
+                .accessibilityLabel(ProductLinks.accessibilityLabel(for: product.name))
         }
     }
 }

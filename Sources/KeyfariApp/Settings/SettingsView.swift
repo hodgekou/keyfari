@@ -468,6 +468,7 @@ struct SettingsView: View {
             SettingRow("All projects by hodgekou", detail: ProductLinks.shortAddress(ProductCatalog.authorProfile)) {
                 Button(tr("View on GitHub")) { ProductLinks.open(ProductCatalog.authorProfileURL) }
                     .buttonStyle(.bordered)
+                    .accessibilityLabel(ProductLinks.accessibilityLabel(for: tr("All projects by hodgekou")))
             }
         }
     }

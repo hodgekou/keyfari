@@ -11,6 +11,11 @@ enum ProductLinks {
         NSWorkspace.shared.open(url)
     }
 
+    /// What a "View on GitHub" button is called for assistive apps: the button's text, then what it opens.
+    static func accessibilityLabel(for destination: String) -> String {
+        "\(tr("View on GitHub")): \(destination)"
+    }
+
     /// An address as people read it, without the scheme: "github.com/hodgekou/keyfari".
     static func shortAddress(_ address: String) -> String {
         address.replacingOccurrences(of: "https://", with: "")
