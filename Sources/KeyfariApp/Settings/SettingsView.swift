@@ -82,6 +82,7 @@ struct SettingsView: View {
                     desktops
                     missionControl
                 case .stats: stats
+                case .about: about
                 }
             }
             .padding(.horizontal, 24)
@@ -447,6 +448,28 @@ struct SettingsView: View {
                 "Statistics are off, so nothing is recorded. When they are on, only aggregate counts are stored, on this Mac.",
                 symbol: "lock.shield.fill", tint: tint
             )
+        }
+    }
+
+    @ViewBuilder
+    private var about: some View {
+        let tint = SettingsPane.about.tint
+        Card(ProductCatalog.own.name, symbol: "keyboard", tint: tint) {
+            ProductRow(product: ProductCatalog.own)
+            RowDivider()
+            SettingRow(tr("Version %@", AppUpdater.currentVersion)) { EmptyView() }
+        }
+        // A block of its own, so the other projects are not taken for parts of Keyfari.
+        Card("More from hodgekou", symbol: "square.grid.2x2.fill", tint: tint) {
+            ForEach(ProductCatalog.siblings, id: \.name) { product in
+                ProductRow(product: product)
+                RowDivider()
+            }
+            SettingRow("All projects by hodgekou", detail: ProductLinks.shortAddress(ProductCatalog.authorProfile)) {
+                Button(tr("View on GitHub")) { ProductLinks.open(ProductCatalog.authorProfileURL) }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel(ProductLinks.accessibilityLabel(for: tr("All projects by hodgekou")))
+            }
         }
     }
 

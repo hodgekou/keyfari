@@ -351,6 +351,22 @@ public enum Localizer {
         "Settings…": Entry(chinese: "设置…", japanese: "設定…"),
         "Quit Keyfari": Entry(chinese: "退出 Keyfari", japanese: "Keyfari を終了"),
 
+        // About, and the author's other projects. The taglines are the ones in `ProductCatalog`.
+        "About": Entry(chinese: "关于", japanese: "情報"),
+        "About Keyfari": Entry(chinese: "关于 Keyfari", japanese: "Keyfari について"),
+        "This project and more from hodgekou": Entry(chinese: "本项目以及 hodgekou 的其他项目", japanese: "このプロジェクトと hodgekou のほかのプロジェクト"),
+        "GitHub Repository": Entry(chinese: "GitHub 仓库", japanese: "GitHub リポジトリ"),
+        "View on GitHub": Entry(chinese: "在 GitHub 上查看", japanese: "GitHub で見る"),
+        "More from hodgekou": Entry(chinese: "hodgekou 的更多项目", japanese: "hodgekou のほかのプロジェクト"),
+        "All projects by hodgekou": Entry(chinese: "hodgekou 的全部项目", japanese: "hodgekou のすべてのプロジェクト"),
+        "Walk away, and your Mac locks itself.": Entry(chinese: "人一走，Mac 自动锁屏。", japanese: "席を離れると、Mac が自動でロックされます。"),
+        "Keyboard-driven navigation: click anything by typing a label.": Entry(
+            chinese: "键盘驱动导航：敲标签即可点击任何元素。", japanese: "キーボードで操作。ラベルを入力するだけで、何でもクリックできます。"),
+        "Lightweight desktop Git client for macOS and Windows.": Entry(
+            chinese: "轻量的桌面 Git 客户端，支持 macOS 和 Windows。", japanese: "macOS と Windows 向けの軽量なデスクトップ Git クライアント。"),
+        "Sync WeRead bookshelf, highlights and notes to Notion.": Entry(
+            chinese: "微信读书 → Notion 自动同步书架、划线与笔记。", japanese: "WeRead(微信読書)の本棚、ハイライト、メモを Notion に同期します。"),
+
         // Search bar
         "Type to search": Entry(chinese: "输入以搜索", japanese: "入力して検索"),
         "1 match": Entry(chinese: "1 个匹配", japanese: "1 件"),

@@ -24,7 +24,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var modeMenuItems: [(item: NSMenuItem, title: String, shortcut: KeyPath<KeyfariCore.Settings, Shortcut>)] = []
     private var settingsWindow: NSWindow?
     private var welcomeWindow: NSWindow?
+    private var aboutWindow: NSWindow?
     private var welcomeMenuItem: NSMenuItem?
+    private var aboutMenuItem: NSMenuItem?
+    private var repositoryMenuItem: NSMenuItem?
+    private var moreMenuItem: NSMenuItem?
+    private var siblingMenuItems: [(item: NSMenuItem, product: Product)] = []
+    private var allProjectsMenuItem: NSMenuItem?
     #if DEBUG
     private var debugTriggers: [DispatchSourceSignal] = []
     #endif
@@ -114,6 +120,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         welcomeMenuItem = welcome
         menu.delegate = self
         menu.addItem(.separator())
+        let about = NSMenuItem(title: "About Keyfari", action: #selector(showAbout), keyEquivalent: "")
+        about.image = Self.menuSymbol("info.circle")
+        about.target = self
+        menu.addItem(about)
+        aboutMenuItem = about
+        let repository = linkMenuItem(title: "GitHub Repository", url: ProductCatalog.own.repositoryURL)
+        repository.image = Self.menuSymbol("chevron.left.forwardslash.chevron.right")
+        menu.addItem(repository)
+        repositoryMenuItem = repository
+        // The other projects sit in a submenu of their own, so they are not taken for parts of Keyfari.
+        let more = NSMenuItem(title: "More from hodgekou", action: nil, keyEquivalent: "")
+        more.image = Self.menuSymbol("square.grid.2x2")
+        more.submenu = makeMoreMenu()
+        menu.addItem(more)
+        moreMenuItem = more
+        menu.addItem(.separator())
         let quit = NSMenuItem(title: "Quit Keyfari", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(quit)
         quitMenuItem = quit
@@ -177,6 +199,70 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func checkForUpdates() {
         updates.checkNow()
+    }
+
+    // MARK: About and the other projects
+
+    /// The About window: the version and the address of the repository as a link, in Keyfari's language.
+    @objc private func showAbout() {
+        if aboutWindow == nil {
+            let window = NSWindow(contentViewController: NSHostingController(rootView: AboutView(store: store)))
+            window.title = tr("About Keyfari")
+            // The title is not drawn, as in the system's About panels; the content says what this is.
+            window.styleMask = [.titled, .closable, .fullSizeContentView]
+            window.titlebarAppearsTransparent = true
+            window.titleVisibility = .hidden
+            window.isMovableByWindowBackground = true
+            window.isReleasedWhenClosed = false
+            window.delegate = self
+            window.center()
+            aboutWindow = window
+        }
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate(ignoringOtherApps: true)
+        aboutWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    /// A menu item that opens an address in the browser.
+    private func linkMenuItem(title: String, url: URL?) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: #selector(openLink(_:)), keyEquivalent: "")
+        item.target = self
+        item.representedObject = url
+        return item
+    }
+
+    @objc private func openLink(_ sender: NSMenuItem) {
+        ProductLinks.open(sender.representedObject as? URL)
+    }
+
+    /// The submenu of the other projects. Its items are made once, here: AppKit does not allow a
+    /// menu's structure to change while it opens, so later only their texts follow the language.
+    private func makeMoreMenu() -> NSMenu {
+        let submenu = NSMenu()
+        for product in ProductCatalog.siblings {
+            let item = linkMenuItem(title: product.name, url: product.repositoryURL)
+            submenu.addItem(item)
+            siblingMenuItems.append((item, product))
+        }
+        submenu.addItem(.separator())
+        let all = linkMenuItem(title: "All projects by hodgekou", url: ProductCatalog.authorProfileURL)
+        submenu.addItem(all)
+        allProjectsMenuItem = all
+        refreshMoreMenuTexts()
+        return submenu
+    }
+
+    /// Puts the texts of the submenu into the current language.
+    private func refreshMoreMenuTexts() {
+        for entry in siblingMenuItems {
+            let tagline = tr(entry.product.tagline)
+            if #available(macOS 14.4, *) {
+                entry.item.subtitle = tagline
+            } else {
+                entry.item.toolTip = tagline
+            }
+        }
+        allProjectsMenuItem?.title = tr("All projects by hodgekou")
     }
 
     @objc private func openSettings() {
@@ -338,6 +424,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 extension AppDelegate: NSMenuDelegate {
+    /// Runs before the menu is shown, which is when AppKit lets a delegate bring a menu up to date.
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        refreshMoreMenuTexts()
+    }
+
     /// The frontmost application is still the one the user was in, because this app is an accessory.
     func menuWillOpen(_ menu: NSMenu) {
         // The shortcuts are user-defined, so they are shown as text rather than as key equivalents.
@@ -348,6 +439,9 @@ extension AppDelegate: NSMenuDelegate {
         settingsMenuItem?.title = tr("Settings…")
         updateMenuItem?.title = tr("Check for Updates…")
         welcomeMenuItem?.title = tr("Welcome Guide…")
+        aboutMenuItem?.title = tr("About Keyfari")
+        repositoryMenuItem?.title = tr("GitHub Repository")
+        moreMenuItem?.title = tr("More from hodgekou")
         quitMenuItem?.title = tr("Quit Keyfari")
         guard let item = ignoreMenuItem else { return }
         let frontmost = NSWorkspace.shared.frontmostApplication
@@ -372,10 +466,13 @@ extension AppDelegate: NSWindowDelegate {
         } else if closing === welcomeWindow {
             // The guide starts from its first step the next time.
             welcomeWindow = nil
+        } else if closing === aboutWindow {
+            // Made again the next time, so its title is in the language chosen then.
+            aboutWindow = nil
         } else {
             return
         }
-        let stillOpen = [settingsWindow, welcomeWindow].contains { $0 != nil && $0 !== closing && $0?.isVisible == true }
+        let stillOpen = [settingsWindow, welcomeWindow, aboutWindow].contains { $0 != nil && $0 !== closing && $0?.isVisible == true }
         if !stillOpen { NSApp.setActivationPolicy(.accessory) }
     }
 }

@@ -230,6 +230,21 @@ struct Notice: View {
     }
 }
 
+/// A project by its name and what it does, with a button that opens its repository in the browser.
+struct ProductRow: View {
+    let product: Product
+
+    var body: some View {
+        SettingRow(product.name, detail: product.tagline) {
+            Button(tr("View on GitHub")) { ProductLinks.open(product.repositoryURL) }
+                .buttonStyle(.bordered)
+                .help(ProductLinks.shortAddress(product.repository))
+                // Every row has the same button, so VoiceOver is told which project each one opens.
+                .accessibilityLabel(ProductLinks.accessibilityLabel(for: product.name))
+        }
+    }
+}
+
 struct StatusPill: View {
     let text: String
     let tint: Color

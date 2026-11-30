@@ -98,6 +98,16 @@ Until SignPath Foundation approves the project, releases are not signed.
 
 Keyfari for Windows follows the same [privacy statement](../README.md#privacy) as the macOS version. Text recognition runs on your PC, screenshots stay in memory, and settings, remembered labels and optional usage statistics stay on the device. The only network use is the update check, which also downloads the update; it can be turned off in the settings. No telemetry is collected.
 
+## More from hodgekou
+
+Keyfari is one of several open-source projects by the same author:
+
+- [Doorman](https://github.com/hodgekou/doorman): Walk away, and your Mac locks itself.
+- [GitDiff](https://github.com/hodgekou/gitdiff): Lightweight desktop Git client for macOS and Windows.
+- [weread2notion-AI](https://github.com/hodgekou/weread2notion-AI): Sync WeRead bookshelf, highlights and notes to Notion.
+
+[All projects by hodgekou](https://github.com/hodgekou)
+
 ## License
 
 [GPL-3.0](../LICENSE), like the rest of the project.

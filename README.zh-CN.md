@@ -100,4 +100,14 @@ Keyfari 每天检查更新。你也可以在菜单中选择“检查更新…”
 
 本地构建和提交更改的步骤见[贡献指南](CONTRIBUTING.md)。遇到问题可以提交 [GitHub Issue](https://github.com/hodgekou/keyfari/issues)。报告安全问题请参阅[安全政策](SECURITY.md)。
 
+## hodgekou 的更多项目
+
+Keyfari 是同一位作者的多个开源项目之一：
+
+- [Doorman](https://github.com/hodgekou/doorman)：人一走，Mac 自动锁屏。
+- [GitDiff](https://github.com/hodgekou/gitdiff)：轻量的桌面 Git 客户端，支持 macOS 和 Windows。
+- [weread2notion-AI](https://github.com/hodgekou/weread2notion-AI)：微信读书 → Notion 自动同步书架、划线与笔记。
+
+[hodgekou 的全部项目](https://github.com/hodgekou)
+
 [项目网站](https://hodgekou.github.io/keyfari/) · [更新日志](CHANGELOG.md) · [GPL-3.0 许可证](LICENSE)

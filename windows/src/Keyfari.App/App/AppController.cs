@@ -17,6 +17,7 @@ internal sealed class AppController : IModeHost, IDisposable
     private TrayIcon? tray;
     private SettingsWindow? settingsWindow;
     private WelcomeWindow? welcomeWindow;
+    private AboutWindow? aboutWindow;
     private bool isDisposed;
 
     public AppController(Application application)
@@ -58,7 +59,7 @@ internal sealed class AppController : IModeHost, IDisposable
         LaunchAtLogin.Apply(Store.Settings.LaunchAtLogin);
 
         // The icon comes first: refused shortcuts are reported next to it.
-        tray = new TrayIcon(OpenSettings, Updater.CheckNow, () => Updater.InstallsUpdates, OpenWelcome, Quit)
+        tray = new TrayIcon(OpenSettings, Updater.CheckNow, () => Updater.InstallsUpdates, OpenWelcome, OpenAbout, Quit)
         {
             Visible = Store.Settings.ShowTrayIcon,
         };
@@ -178,6 +179,18 @@ internal sealed class AppController : IModeHost, IDisposable
             welcomeWindow.Closed += (_, _) => welcomeWindow = null;
         }
         Bring(welcomeWindow);
+    }
+
+    public void OpenAbout()
+    {
+        if (isDisposed) return;
+        if (aboutWindow is null)
+        {
+            // A new window each time, so it is in the language chosen now.
+            aboutWindow = new AboutWindow(Updater.CurrentVersion);
+            aboutWindow.Closed += (_, _) => aboutWindow = null;
+        }
+        Bring(aboutWindow);
     }
 
     private static void Bring(Window window)

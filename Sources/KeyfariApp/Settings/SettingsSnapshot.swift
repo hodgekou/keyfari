@@ -5,7 +5,7 @@ import AppKit
 import SwiftUI
 import KeyfariCore
 
-/// Renders the settings panes and the welcome guide off screen, for checking the layout during development.
+/// Renders the settings panes, the welcome guide and the About window off screen, for checking the layout during development.
 @MainActor
 enum SettingsSnapshot {
     static func render(to directory: URL) {
@@ -60,6 +60,16 @@ enum SettingsSnapshot {
                 guard let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { continue }
                 host.cacheDisplay(in: host.bounds, to: bitmap)
                 let url = directory.appendingPathComponent("welcome-\(language.rawValue)-\(step + 1).png")
+                try? bitmap.representation(using: .png, properties: [:])?.write(to: url)
+            }
+            let about = NSHostingView(rootView: AboutView(store: store))
+            about.frame = NSRect(origin: .zero, size: about.fittingSize)
+            let aboutWindow = NSWindow(contentRect: about.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+            aboutWindow.contentView = about
+            about.layoutSubtreeIfNeeded()
+            if let bitmap = about.bitmapImageRepForCachingDisplay(in: about.bounds) {
+                about.cacheDisplay(in: about.bounds, to: bitmap)
+                let url = directory.appendingPathComponent("about-\(language.rawValue).png")
                 try? bitmap.representation(using: .png, properties: [:])?.write(to: url)
             }
         }
