@@ -100,4 +100,14 @@ Keyfari は毎日アップデートを確認します。手動で確認するに
 
 ローカルでのビルドや変更の提出については、[コントリビューションガイド](CONTRIBUTING.md)をご覧ください。不具合は [GitHub Issues](https://github.com/hodgekou/keyfari/issues) へお寄せください。セキュリティ上の問題の報告手順は[セキュリティポリシー](SECURITY.md)に記載されています。
 
+## hodgekou のほかのプロジェクト
+
+Keyfari は、同じ作者によるオープンソースプロジェクトのひとつです。
+
+- [Doorman](https://github.com/hodgekou/doorman)：席を離れると、Mac が自動でロックされます。
+- [GitDiff](https://github.com/hodgekou/gitdiff)：macOS と Windows 向けの軽量なデスクトップ Git クライアント。
+- [weread2notion-AI](https://github.com/hodgekou/weread2notion-AI)：WeRead(微信読書)の本棚、ハイライト、メモを Notion に同期します。
+
+[hodgekou のすべてのプロジェクト](https://github.com/hodgekou)
+
 [公式サイト](https://hodgekou.github.io/keyfari/) · [変更履歴](CHANGELOG.md) · [GPL-3.0 ライセンス](LICENSE)

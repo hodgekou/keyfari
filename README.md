@@ -100,4 +100,14 @@ Text recognition runs on your Mac. Screenshots stay in memory, and settings, rem
 
 To build Keyfari locally or submit a change, see the [contributing guide](CONTRIBUTING.md). Use [GitHub Issues](https://github.com/hodgekou/keyfari/issues) for bugs and the [security policy](SECURITY.md) for security reports.
 
+## More from hodgekou
+
+Keyfari is one of several open-source projects by the same author:
+
+- [Doorman](https://github.com/hodgekou/doorman): Walk away, and your Mac locks itself.
+- [GitDiff](https://github.com/hodgekou/gitdiff): Lightweight desktop Git client for macOS and Windows.
+- [weread2notion-AI](https://github.com/hodgekou/weread2notion-AI): Sync WeRead bookshelf, highlights and notes to Notion.
+
+[All projects by hodgekou](https://github.com/hodgekou)
+
 [Website](https://hodgekou.github.io/keyfari/) · [Changelog](CHANGELOG.md) · [GPL-3.0 license](LICENSE)
