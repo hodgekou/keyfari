@@ -83,7 +83,7 @@ Debug builds only:
 
 - `pkill -USR1 -x Keyfari` toggles hint mode and `pkill -USR2 -x Keyfari` toggles scroll mode, so a mode can be driven from a terminal. A release build ignores both signals.
 - `Keyfari --open-settings` opens the settings window at launch, and `Keyfari --open-welcome` the welcome guide.
-- `Keyfari --render-settings <directory>` writes a PNG of every settings pane and every step of the welcome guide in every language and exits. It uses a throwaway defaults domain, so it neither reads nor changes your settings.
+- `Keyfari --render-settings <directory>` writes a PNG of every settings pane, every step of the welcome guide and the About window in every language and exits. It uses a throwaway defaults domain, so it neither reads nor changes your settings.
 
 Logs go to the unified log:
 

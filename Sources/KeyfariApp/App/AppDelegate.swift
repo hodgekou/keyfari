@@ -24,6 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var modeMenuItems: [(item: NSMenuItem, title: String, shortcut: KeyPath<KeyfariCore.Settings, Shortcut>)] = []
     private var settingsWindow: NSWindow?
     private var welcomeWindow: NSWindow?
+    private var aboutWindow: NSWindow?
     private var welcomeMenuItem: NSMenuItem?
     private var aboutMenuItem: NSMenuItem?
     private var repositoryMenuItem: NSMenuItem?
@@ -202,27 +203,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: About and the other projects
 
-    /// The standard About panel, with the address of the repository as a link under the version.
+    /// The About window: the version and the address of the repository as a link, in Keyfari's language.
     @objc private func showAbout() {
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = .center
-        let font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-        let credits = NSMutableAttributedString(
-            string: tr(ProductCatalog.own.tagline) + "\n\n",
-            attributes: [.font: font, .foregroundColor: NSColor.labelColor, .paragraphStyle: paragraph])
-        var link: [NSAttributedString.Key: Any] = [.font: font, .paragraphStyle: paragraph]
-        if let url = ProductCatalog.own.repositoryURL { link[.link] = url }
-        credits.append(NSAttributedString(string: ProductLinks.shortAddress(ProductCatalog.own.repository), attributes: link))
-
+        if aboutWindow == nil {
+            let window = NSWindow(contentViewController: NSHostingController(rootView: AboutView(store: store)))
+            window.title = tr("About Keyfari")
+            // The title is not drawn, as in the system's About panels; the content says what this is.
+            window.styleMask = [.titled, .closable, .fullSizeContentView]
+            window.titlebarAppearsTransparent = true
+            window.titleVisibility = .hidden
+            window.isMovableByWindowBackground = true
+            window.isReleasedWhenClosed = false
+            window.delegate = self
+            window.center()
+            aboutWindow = window
+        }
+        NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
-        NSApp.orderFrontStandardAboutPanel(options: [
-            .applicationName: ProductCatalog.own.name,
-            .applicationIcon: Brand.icon,
-            .applicationVersion: AppUpdater.currentVersion,
-            // The build number is the same as the version, so it is not shown a second time.
-            .version: "",
-            .credits: credits,
-        ])
+        aboutWindow?.makeKeyAndOrderFront(nil)
     }
 
     /// A menu item that opens an address in the browser.
@@ -468,10 +466,13 @@ extension AppDelegate: NSWindowDelegate {
         } else if closing === welcomeWindow {
             // The guide starts from its first step the next time.
             welcomeWindow = nil
+        } else if closing === aboutWindow {
+            // Made again the next time, so its title is in the language chosen then.
+            aboutWindow = nil
         } else {
             return
         }
-        let stillOpen = [settingsWindow, welcomeWindow].contains { $0 != nil && $0 !== closing && $0?.isVisible == true }
+        let stillOpen = [settingsWindow, welcomeWindow, aboutWindow].contains { $0 != nil && $0 !== closing && $0?.isVisible == true }
         if !stillOpen { NSApp.setActivationPolicy(.accessory) }
     }
 }
