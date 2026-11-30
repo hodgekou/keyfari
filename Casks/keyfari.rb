@@ -1,6 +1,6 @@
 cask "keyfari" do
-  version "0.5.1"
-  sha256 "a9f9835a40971d5de0109d7b9d9d4155494db5d06c9d3662f589378038c10e80"
+  version "0.6.0"
+  sha256 "00f2a9fb57841516637a00bf3f0dbe5c84c242a9d07513d30d73c26d9ca178d5"
 
   url "https://github.com/hodgekou/keyfari/releases/download/v#{version}/Keyfari-#{version}.dmg"
   name "Keyfari"
