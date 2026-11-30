@@ -2,6 +2,7 @@
 
 using System.Reflection;
 using System.Windows.Threading;
+using Keyfari.Core;
 using Velopack;
 using Velopack.Sources;
 
@@ -20,7 +21,8 @@ namespace Keyfari.App;
 /// </remarks>
 internal sealed class AppUpdater : IDisposable
 {
-    private const string Repository = "https://github.com/hodgekou/keyfari";
+    /// <summary>The releases are read from the project's own repository, the one the About window links to.</summary>
+    private static string Repository => ProductCatalog.Own.Repository;
     /// <summary>The first check waits until the start-up work is done and the network is likely up.</summary>
     private static readonly TimeSpan FirstCheckDelay = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan CheckInterval = TimeSpan.FromHours(24);

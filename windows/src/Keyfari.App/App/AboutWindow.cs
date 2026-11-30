@@ -10,12 +10,25 @@ namespace Keyfari.App;
 /// <summary>What Keyfari is, its version and the address of its repository, as the About panel shows them on macOS.</summary>
 internal sealed class AboutWindow : Window
 {
+    private readonly string version;
+
     public AboutWindow(string version)
     {
-        Title = Tr("About Keyfari");
+        this.version = version;
         SizeToContent = SizeToContent.WidthAndHeight;
         ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
+
+        // The language can change in the settings while this window is open.
+        L10n.LanguageChanged += Rebuild;
+        Closed += (_, _) => L10n.LanguageChanged -= Rebuild;
+        Rebuild();
+    }
+
+    /// <summary>Every text in the current language at once, as the settings window does by rebuilding.</summary>
+    private void Rebuild()
+    {
+        Title = Tr("About Keyfari");
 
         var content = new StackPanel { Margin = new Thickness(32, 28, 32, 24), Width = 300 };
         if (Brand.Image() is { } image)
@@ -44,7 +57,7 @@ internal sealed class AboutWindow : Window
         content.Children.Add(close);
 
         Content = content;
-        Loaded += (_, _) => close.Focus();
+        close.Loaded += (_, _) => close.Focus();
     }
 
     private static TextBlock Centered(TextBlock block)
