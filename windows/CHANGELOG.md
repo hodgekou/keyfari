@@ -2,6 +2,13 @@
 
 All notable changes to Keyfari for Windows are recorded here. The macOS version keeps its own [changelog](../CHANGELOG.md); the two are numbered separately. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). Releases are tagged `windows-v` followed by the version.
 
+## [Unreleased]
+
+### Added
+
+- **About Keyfari** and **GitHub Repository** in the notification area menu: the About window shows the version and a link to the repository, and the menu item opens it directly.
+- **More from hodgekou**, a submenu of the menu and a block in the new **About** pane of the settings, lists the author's other open-source projects and links to all of them. The links open in the browser; Keyfari itself requests nothing from them.
+
 ## [0.1.1] - 2026-11-29
 
 ### Changed

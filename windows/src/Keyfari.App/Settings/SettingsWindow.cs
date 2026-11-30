@@ -143,6 +143,7 @@ internal sealed class SettingsWindow : Window
             SettingsPane.General => GeneralPane.Build(context),
             SettingsPane.Hints => HintsPane.Build(context),
             SettingsPane.Scrolling => ScrollingPane.Build(context),
+            SettingsPane.About => AboutPane.Build(context),
             _ => StatsPane.Build(context),
         })
         {

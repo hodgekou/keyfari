@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Keyfari.Core;
 using Forms = System.Windows.Forms;
 
 namespace Keyfari.App;
@@ -14,21 +15,33 @@ internal sealed class TrayIcon : IDisposable
     private readonly Forms.ToolStripMenuItem settingsItem;
     private readonly Forms.ToolStripMenuItem updateItem;
     private readonly Forms.ToolStripMenuItem welcomeItem;
+    private readonly Forms.ToolStripMenuItem aboutItem;
+    private readonly Forms.ToolStripMenuItem repositoryItem;
+    private readonly Forms.ToolStripMenuItem moreItem;
     private readonly Forms.ToolStripMenuItem quitItem;
     private readonly Func<bool> canCheckForUpdates;
 
-    public TrayIcon(Action openSettings, Action checkForUpdates, Func<bool> canCheckForUpdates, Action openWelcome, Action quit)
+    public TrayIcon(Action openSettings, Action checkForUpdates, Func<bool> canCheckForUpdates, Action openWelcome, Action openAbout, Action quit)
     {
         this.canCheckForUpdates = canCheckForUpdates;
         settingsItem = new Forms.ToolStripMenuItem("", null, (_, _) => openSettings());
         updateItem = new Forms.ToolStripMenuItem("", null, (_, _) => checkForUpdates());
         welcomeItem = new Forms.ToolStripMenuItem("", null, (_, _) => openWelcome());
+        aboutItem = new Forms.ToolStripMenuItem("", null, (_, _) => openAbout());
+        repositoryItem = new Forms.ToolStripMenuItem("", null, (_, _) => Links.Open(ProductCatalog.Own.Repository));
+        // The other projects sit in a submenu of their own, so they are not taken for parts of Keyfari.
+        moreItem = new Forms.ToolStripMenuItem("");
         quitItem = new Forms.ToolStripMenuItem("", null, (_, _) => quit());
         // The menu opens with the settings in bold, as Windows does for the double-click action.
         settingsItem.Font = new System.Drawing.Font(settingsItem.Font, System.Drawing.FontStyle.Bold);
 
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.AddRange([settingsItem, updateItem, welcomeItem, new Forms.ToolStripSeparator(), quitItem]);
+        menu.Items.AddRange(
+        [
+            settingsItem, updateItem, welcomeItem,
+            new Forms.ToolStripSeparator(), aboutItem, repositoryItem, moreItem,
+            new Forms.ToolStripSeparator(), quitItem,
+        ]);
         // The texts are set each time the menu opens, so a language change shows without a restart.
         menu.Opening += (_, _) => RefreshTexts();
         RefreshTexts();
@@ -64,7 +77,27 @@ internal sealed class TrayIcon : IDisposable
         updateItem.Text = Tr("Check for Updates…");
         updateItem.Enabled = canCheckForUpdates();
         welcomeItem.Text = Tr("Welcome Guide…");
+        aboutItem.Text = Tr("About Keyfari");
+        repositoryItem.Text = Tr("GitHub Repository");
+        moreItem.Text = Tr("More from hodgekou");
+        RefreshMoreItems();
         quitItem.Text = Tr("Quit Keyfari");
+    }
+
+    /// <summary>The other projects, each with what it does, and the author's profile last.</summary>
+    private void RefreshMoreItems()
+    {
+        // Removed items are not disposed by Clear.
+        var old = moreItem.DropDownItems.Cast<Forms.ToolStripItem>().ToList();
+        moreItem.DropDownItems.Clear();
+        foreach (var item in old) item.Dispose();
+
+        foreach (var product in ProductCatalog.Siblings)
+        {
+            moreItem.DropDownItems.Add(new Forms.ToolStripMenuItem($"{product.Name} — {Tr(product.Tagline)}", null, (_, _) => Links.Open(product.Repository)));
+        }
+        moreItem.DropDownItems.Add(new Forms.ToolStripSeparator());
+        moreItem.DropDownItems.Add(new Forms.ToolStripMenuItem(Tr("All projects by hodgekou"), null, (_, _) => Links.Open(ProductCatalog.AuthorProfile)));
     }
 
     public void Dispose()

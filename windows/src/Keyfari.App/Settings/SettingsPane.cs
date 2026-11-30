@@ -11,6 +11,7 @@ internal enum SettingsPane
     Hints,
     Scrolling,
     Stats,
+    About,
 }
 
 internal static class SettingsPanes
@@ -20,6 +21,7 @@ internal static class SettingsPanes
         SettingsPane.General => "General",
         SettingsPane.Hints => "Hints",
         SettingsPane.Scrolling => "Scrolling",
+        SettingsPane.About => "About",
         _ => "Stats",
     };
 
@@ -28,6 +30,7 @@ internal static class SettingsPanes
         SettingsPane.General => "Shortcuts, startup, updates and ignored apps",
         SettingsPane.Hints => "How labels look and behave",
         SettingsPane.Scrolling => "Speed and direction",
+        SettingsPane.About => "This project and more from hodgekou",
         _ => "Activity counts that stay on this computer",
     };
 
@@ -37,6 +40,7 @@ internal static class SettingsPanes
         SettingsPane.General => "",
         SettingsPane.Hints => "",
         SettingsPane.Scrolling => "",
+        SettingsPane.About => "",
         _ => "",
     };
 }
