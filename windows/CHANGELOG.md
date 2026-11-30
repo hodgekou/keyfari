@@ -4,6 +4,8 @@ All notable changes to Keyfari for Windows are recorded here. The macOS version 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
 ### Added
 
 - **About Keyfari** and **GitHub Repository** in the notification area menu: the About window shows the version and a link to the repository, and the menu item opens it directly.

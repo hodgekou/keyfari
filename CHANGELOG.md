@@ -4,6 +4,8 @@ All notable changes to Keyfari are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-30
+
 ### Added
 
 - **About Keyfari** and **GitHub Repository** in the menu: the About window shows the version and a link to the repository, and the menu item opens it directly.
