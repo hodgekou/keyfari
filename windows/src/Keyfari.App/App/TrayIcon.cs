@@ -20,10 +20,20 @@ internal sealed class TrayIcon : IDisposable
     private readonly Forms.ToolStripMenuItem moreItem;
     private readonly Forms.ToolStripMenuItem quitItem;
     private readonly Func<bool> canCheckForUpdates;
+    private readonly Func<string?> stagedUpdateVersion;
 
-    public TrayIcon(Action openSettings, Action checkForUpdates, Func<bool> canCheckForUpdates, Action openWelcome, Action openAbout, Action starRepository, Action quit)
+    public TrayIcon(
+        Action openSettings,
+        Action checkForUpdates,
+        Func<bool> canCheckForUpdates,
+        Func<string?> stagedUpdateVersion,
+        Action openWelcome,
+        Action openAbout,
+        Action starRepository,
+        Action quit)
     {
         this.canCheckForUpdates = canCheckForUpdates;
+        this.stagedUpdateVersion = stagedUpdateVersion;
         settingsItem = new Forms.ToolStripMenuItem("", null, (_, _) => openSettings());
         updateItem = new Forms.ToolStripMenuItem("", null, (_, _) => checkForUpdates());
         welcomeItem = new Forms.ToolStripMenuItem("", null, (_, _) => openWelcome());
@@ -74,7 +84,9 @@ internal sealed class TrayIcon : IDisposable
     private void RefreshTexts()
     {
         settingsItem.Text = Tr("Settings…");
-        updateItem.Text = Tr("Check for Updates…");
+        updateItem.Text = stagedUpdateVersion() is { } staged
+            ? Tr("Install Keyfari {0}…", staged)
+            : Tr("Check for Updates…");
         updateItem.Enabled = canCheckForUpdates();
         welcomeItem.Text = Tr("Welcome Guide…");
         aboutItem.Text = Tr("About Keyfari");

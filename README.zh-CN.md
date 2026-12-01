@@ -28,13 +28,7 @@ Keyfari 是 Vimac 和 Homerow 的免费开源替代工具。你还可以按名�
 curl -fsSL https://raw.githubusercontent.com/hodgekou/keyfari/main/install.sh | bash
 ```
 
-脚本会下载发行版，校验安装包的 SHA-256 和应用的代码签名，再将 Keyfari 安装到“应用程序”文件夹并打开。以后要更新时，先退出 Keyfari，再运行同一条命令即可。
-
-**通过 Homebrew 安装**
-
-```sh
-brew install --cask hodgekou/keyfari/keyfari
-```
+脚本会解析最新的 macOS 发行版，校验安装包的 SHA-256 和应用的代码签名，先正常退出正在运行的 Keyfari，迁移旧安装（含此前的 Homebrew 安装）并保留原有配置，再将 Keyfari 安装到“应用程序”并打开。重新运行同一条命令即可更新；也可以通过 `--version vX.Y.Z` 指定版本，或使用 `--uninstall`（加 `--purge` 一并清理配置和缓存）卸载。
 
 **直接下载** — 在[最新发行版](https://github.com/hodgekou/keyfari/releases/latest)的 **Assets** 下下载 `.dmg` 文件。打开文件，将 **Keyfari** 拖入“应用程序”文件夹。
 
@@ -52,7 +46,7 @@ Windows 版目前是预览版，支持 x64 和 arm64 的 Windows 10 22H2 与 Win
 
 ## 首次启动
 
-如果使用一行命令或 Homebrew 安装，请直接跳到第 4 步。
+如果使用一行命令安装，请直接跳到第 4 步。
 
 直接下载的磁盘映像没有使用 Apple 开发者证书签名，第一次打开时会被 macOS 拦截。请按第 1 到 3 步放行；习惯用终端的话，也可以改为运行一次下面的命令，然后打开 Keyfari：
 
@@ -90,7 +84,7 @@ xattr -dr com.apple.quarantine /Applications/Keyfari.app
 
 ![设置中的标签外观预览](docs/images/settings.png)
 
-Keyfari 每天检查更新。你也可以在菜单中选择“检查更新…”手动检查。从 0.3.0 或更早版本升级时，可能需要重新授予“辅助功能”和“屏幕录制”权限。
+Keyfari 每天在后台自动检查更新，并预下载最新的兼容完整版本（使用项目 EdDSA 签名校验）；仅在你确认后才安装和重启。安装前会再次检查远端版本，若缓存已过期会在后台准备新版并重新提示，离线时保留缓存并提示稍后重试。你也可以在菜单中选择“检查更新…”手动检查，或在设置中关闭自动检查。从 0.3.0 或更早版本升级时，可能需要重新授予“辅助功能”和“屏幕录制”权限。
 
 ## 隐私
 

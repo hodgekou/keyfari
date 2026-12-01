@@ -198,7 +198,7 @@
         <li data-i18n-html="f7"><b>Mission Control.</b> Its windows and desktops get labels too, on every display. Type one to go there.</li>
         <li data-i18n-html="f8"><b>Desktops.</b> Optional shortcuts take you one desktop to the left or right.</li>
         <li data-i18n-html="f9"><b>See what it saved you.</b> Clicks, streaks, most used apps and the time saved, counted on your Mac only.</li>
-        <li data-i18n-html="f12"><b>Keeps itself up to date.</b> It shows what is new, then downloads and installs the update, checked against the project's signature.</li>
+        <li data-i18n-html="f12"><b>Keeps itself up to date.</b> Checks and pre-downloads the latest compatible release verified with the project's signature, and only installs and restarts after you confirm.</li>
         <li data-i18n-html="f5"><b>Yours to shape.</b> Shortcuts, label letters, themes, scroll speed, ignored apps.</li>
         <li data-i18n-html="f6"><b>Three languages.</b> English, Chinese and Japanese.</li>
       </ul>
@@ -212,12 +212,12 @@
 
     <section>
       <h2 data-i18n="installTitle">Install</h2>
-      <p class="sub" data-i18n="installSub">Installed with Homebrew, Keyfari opens straight away. The disk image is not signed with an Apple Developer ID, so macOS blocks it the first time you open it.</p>
+      <p class="sub" data-i18n="installSub">Installed with the one-command script, Keyfari opens straight away. The disk image is not signed with an Apple Developer ID, so macOS blocks it the first time you open it.</p>
       <div class="install">
         <div class="card">
-          <h3 data-i18n="brewTitle">Homebrew (recommended)</h3>
-          <pre><code>brew install --cask hodgekou/keyfari/keyfari</code></pre>
-          <p style="margin-top:12px" data-i18n="brewNote">Keyfari opens straight away. Grant the Accessibility permission when asked.</p>
+          <h3 data-i18n="scriptTitle">One command (recommended)</h3>
+          <pre><code>curl -fsSL https://raw.githubusercontent.com/hodgekou/keyfari/main/install.sh | bash</code></pre>
+          <p style="margin-top:12px" data-i18n="scriptNote">Verifies SHA-256 and code signature, quits any running Keyfari, preserves settings, and opens straight away. Grant the Accessibility permission when asked.</p>
         </div>
         <div class="card">
           <h3 data-i18n="dmgTitle">Download</h3>
@@ -234,7 +234,7 @@
     </section>
     <section id="first-launch">
       <h2 data-i18n="launchTitle">Opening Keyfari for the first time</h2>
-      <p data-i18n="launchBrew">If you installed Keyfari with Homebrew, you can skip this section.</p>
+      <p data-i18n="launchScript">If you used the one-command installer, you can skip this section.</p>
       <p data-i18n="launchWhy">The first time you open Keyfari, macOS stops it and says that Apple could not verify it. This is expected. Apple charges developers a yearly fee to have their apps verified, and I have not paid it: Keyfari is free, and I would rather keep it that way. The warning says that Apple has not checked the app, not that anything was found in it.</p>
       <p data-i18n-html="launchSafe">Keyfari is open source, so what it does is there for anyone to read, and it is safe to use. If you would rather not trust a download, you can <a href="https://github.com/hodgekou/keyfari/blob/main/CONTRIBUTING.md#getting-started">build it from the source yourself</a>.</p>
       <figure>
@@ -292,7 +292,7 @@
 const translations = {
   zh: {
     launchTitle: '首次打开 Keyfari',
-    launchBrew: '如果是通过 Homebrew 安装的，可以跳过这一节。',
+    launchScript: '如果是通过一行命令脚本安装的，可以跳过这一节。',
     launchWhy: '第一次打开 Keyfari 时，macOS 会拦下它，并提示 Apple 无法验证这个应用。这是正常现象。Apple 向开发者收取年费才提供应用验证，而我没有付这笔钱：Keyfari 是免费的，我也希望它一直免费。这个提示的意思是 Apple 没有检查过这个应用，并不是在里面发现了什么问题。',
     launchSafe: 'Keyfari 是开源的，它做了什么任何人都可以查看，可以放心使用。如果你不愿意信任下载的安装包，也可以<a href="https://github.com/hodgekou/keyfari/blob/main/CONTRIBUTING.md#getting-started">自己从源码编译打包</a>。',
     launchIntro: '1. 在「应用程序」里打开 Keyfari。macOS 会显示下面这个提示。请点「完成」（Done），不要点「移到废纸篓」（Move to Trash）。',
@@ -330,20 +330,20 @@ const translations = {
     f7: '<b>调度中心。</b>里面的窗口和桌面同样有标签,每台显示器都有,敲出标签就能过去。',
     f8: '<b>桌面切换。</b>可选的快捷键,向左或向右切换一个桌面。',
     f9: '<b>看看省了多少。</b>点击数、连续天数、常用应用和节省的时间,只记录在你的 Mac 上。',
-    f12: '<b>自动保持最新。</b>显示更新内容,然后下载并安装更新,安装前会核对项目的签名。',
+    f12: '<b>自动保持最新。</b>后台自动检查并预下载经签名校验的最新兼容版本，仅在你确认后才安装和重启。',
     f5: '<b>可以定制。</b>快捷键、标签字母、主题、滚动速度、忽略的应用。',
     f6: '<b>三种语言。</b>英文、中文和日文。',
     settingsTitle: '好用的设置窗口',
     settingsSub: '修改主题或字号,预览立刻显示效果。',
     installTitle: '安装',
-    installSub: '通过 Homebrew 安装可以直接打开。直接下载的磁盘映像没有使用 Apple 开发者证书签名,第一次打开时会被 macOS 拦截。',
+    installSub: '通过一行命令脚本安装可以直接打开。直接下载的磁盘映像没有使用 Apple 开发者证书签名,第一次打开时会被 macOS 拦截。',
     dmgTitle: '下载安装',
     dmg1: '下载<a href="https://github.com/hodgekou/keyfari/releases/latest">最新的磁盘映像</a>,把 Keyfari 拖进"应用程序"。',
     dmg2: '打开一次,macOS 会拒绝。',
     dmg3: '前往<b>系统设置 &gt; 隐私与安全性</b>,点击<b>仍要打开</b>。',
     dmg4: '按提示授予辅助功能权限。',
-    brewTitle: 'Homebrew（推荐）',
-    brewNote: '安装后可以直接打开,按提示授予辅助功能权限即可。',
+    scriptTitle: '一行命令安装（推荐）',
+    scriptNote: '自动校验 SHA-256 和代码签名、正常退出旧进程并保留配置，安装后可直接打开。按提示授予辅助功能权限即可。',
     dmgTerminal: '习惯用终端?可以改为运行一次下面的命令,代替第 2、3 步:',
     foot1: 'Keyfari 是自由软件,采用 <a href="https://github.com/hodgekou/keyfari/blob/main/LICENSE">GPL-3.0</a> 许可证。',
     signingRoles: '适用于 Windows 版。提交者与审查者:<a href="https://github.com/hodgekou">hodgekou</a>。签名批准者:<a href="https://github.com/hodgekou">hodgekou</a>。<a href="https://github.com/hodgekou/keyfari/blob/main/windows/README.md#privacy">隐私</a>:唯一的网络请求是检查更新。',
@@ -356,7 +356,7 @@ const translations = {
   },
   ja: {
     launchTitle: 'Keyfari を初めて開くとき',
-    launchBrew: 'Homebrew でインストールした場合、このセクションは読み飛ばしてかまいません。',
+    launchScript: 'コマンドひとつでインストールした場合、このセクションは読み飛ばしてかまいません。',
     launchWhy: 'Keyfari を初めて開くと、macOS がそれを止め、Apple がこのアプリを検証できなかったと表示します。これは想定どおりの動作です。Apple はアプリの検証に開発者から年会費を取っており、私はそれを支払っていません。Keyfari は無料で、これからも無料のままにしたいからです。この警告は Apple がアプリを確認していないという意味で、何か問題が見つかったという意味ではありません。',
     launchSafe: 'Keyfari はオープンソースなので、何をしているかは誰でも確認でき、安心して使えます。ダウンロードしたものを信用したくない場合は、<a href="https://github.com/hodgekou/keyfari/blob/main/CONTRIBUTING.md#getting-started">ソースから自分でビルド</a>することもできます。',
     launchIntro: '1.「アプリケーション」から Keyfari を開きます。macOS が下の警告を表示します。「完了」（Done）をクリックしてください。「ゴミ箱に入れる」（Move to Trash）はクリックしないでください。',
@@ -394,20 +394,20 @@ const translations = {
     f7: '<b>Mission Control。</b>ウインドウとデスクトップにも、すべてのディスプレイでラベルが付きます。入力すればそこへ移動します。',
     f8: '<b>デスクトップ。</b>任意のショートカットで左右のデスクトップへ移動できます。',
     f9: '<b>節約した時間がわかります。</b>クリック数、連続日数、よく使うアプリ、節約した時間を Mac の中だけで記録します。',
-    f12: '<b>自動でアップデート。</b>変更内容を表示し、アップデートをダウンロードしてインストールします。インストール前にプロジェクトの署名を確認します。',
+    f12: '<b>自動でアップデート。</b>署名検証済みの最新対応版をバックグラウンドで準備し、確認後にのみインストールして再起動します。',
     f5: '<b>自分好みに。</b>ショートカット、ラベルの文字、テーマ、スクロール速度、除外するアプリ。',
     f6: '<b>3 つの言語。</b>英語、中国語、日本語。',
     settingsTitle: '使いやすい設定ウインドウ',
     settingsSub: 'テーマやサイズを変えると、プレビューにすぐ反映されます。',
     installTitle: 'インストール',
-    installSub: 'Homebrew でインストールした場合はそのまま開けます。ディスクイメージは Apple の Developer ID で署名されていないため、初回の起動時に macOS がブロックします。',
+    installSub: 'コマンドひとつのスクリプトでインストールした場合はそのまま開けます。ディスクイメージは Apple の Developer ID で署名されていないため、初回の起動時に macOS がブロックします。',
     dmgTitle: 'ダウンロード',
     dmg1: '<a href="https://github.com/hodgekou/keyfari/releases/latest">最新のディスクイメージ</a>を入手し、Keyfari を「アプリケーション」にドラッグします。',
     dmg2: '一度開きます。macOS が拒否します。',
     dmg3: '<b>システム設定 &gt; プライバシーとセキュリティ</b>で<b>このまま開く</b>を選びます。',
     dmg4: '求められたらアクセシビリティを許可します。',
-    brewTitle: 'Homebrew（推奨）',
-    brewNote: 'そのまま開けます。求められたらアクセシビリティを許可します。',
+    scriptTitle: 'コマンドひとつでインストール（推奨）',
+    scriptNote: 'SHA-256 とコード署名を検証し、実行中の Keyfari を終了して設定を保ったままインストールします。そのまま開けます。',
     dmgTerminal: 'ターミナルを使う場合は、手順 2 と 3 の代わりに次のコマンドを一度実行します。',
     foot1: 'Keyfari は <a href="https://github.com/hodgekou/keyfari/blob/main/LICENSE">GPL-3.0</a> ライセンスのフリーソフトウェアです。',
     signingRoles: 'Windows 版が対象です。コミッターとレビュアー:<a href="https://github.com/hodgekou">hodgekou</a>。署名の承認者:<a href="https://github.com/hodgekou">hodgekou</a>。<a href="https://github.com/hodgekou/keyfari/blob/main/windows/README.md#privacy">プライバシー</a>:通信はアップデートの確認だけです。',

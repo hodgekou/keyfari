@@ -45,8 +45,11 @@ internal static class GeneralPane
         checkNow.IsEnabled = app.Updater.InstallsUpdates;
         yield return Ui.Card(
             Tr("Updates"),
-            Ui.ToggleRow(Tr("Check for updates"), Tr("Once a day, looks for a newer version. Nothing about you or this computer is sent"),
-                settings.UpdateCheckEnabled, on => context.Update(s => s with { UpdateCheckEnabled = on })),
+            Ui.ToggleRow(
+                Tr("Check for updates"),
+                Tr("Checks daily and prepares the latest update in the background. Only installs after you confirm"),
+                settings.UpdateCheckEnabled,
+                on => context.Update(s => s with { UpdateCheckEnabled = on })),
             Ui.Row(
                 Tr("Version {0}", app.Updater.CurrentVersion),
                 app.Updater.InstallsUpdates ? null : Tr("This copy was not set up by the installer, so it cannot update itself."),

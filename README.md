@@ -28,13 +28,7 @@ Paste this command into Terminal and press Return.
 curl -fsSL https://raw.githubusercontent.com/hodgekou/keyfari/main/install.sh | bash
 ```
 
-The installer downloads the release, checks its SHA-256 checksum and the app’s code signature, installs Keyfari in Applications, and opens it. To update, quit Keyfari and run the same command again.
-
-**Homebrew**
-
-```sh
-brew install --cask hodgekou/keyfari/keyfari
-```
+The installer resolves the latest macOS release, verifies its SHA-256 checksum and the app’s code signature, gracefully quits any running Keyfari, migrates previous installations while keeping your settings, installs Keyfari in Applications, and opens it. Run the same command again to update, pass `--version vX.Y.Z` for a specific release, or `--uninstall` (`--purge` to also remove settings) to remove it.
 
 **Direct download** — Download the `.dmg` under **Assets** on the [latest release](https://github.com/hodgekou/keyfari/releases/latest). Open it and drag **Keyfari** into **Applications**.
 
@@ -52,7 +46,7 @@ The shortcuts are the macOS ones with Ctrl in place of ⌘. The [Windows README]
 
 ## First launch
 
-If you used the one-command installer or Homebrew, skip to step 4.
+If you used the one-command installer, skip to step 4.
 
 The disk image is not signed with an Apple Developer ID, so macOS blocks it the first time. Follow steps 1 to 3, or, if you prefer Terminal, run this once instead and then open Keyfari:
 
@@ -90,7 +84,7 @@ Open **Settings** from Keyfari’s menu bar icon to change shortcuts, adjust lab
 
 ![Settings with a preview of label appearance](docs/images/settings.png)
 
-Keyfari checks for updates daily. Choose **Check for Updates…** in its menu for a manual check. When upgrading from 0.3.0 or earlier, you may need to grant Accessibility and Screen Recording access again.
+Keyfari checks for updates daily and pre-downloads the latest compatible release in the background, verified against the project’s EdDSA signature. It only installs and restarts after you confirm, re-checking before installation so a stale cache is refreshed automatically and preserving the cache if you are offline. Choose **Check for Updates…** in its menu for a manual check, or disable automatic checks in Settings. When upgrading from 0.3.0 or earlier, you may need to grant Accessibility and Screen Recording access again.
 
 ## Privacy
 

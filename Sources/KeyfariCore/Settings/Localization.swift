@@ -99,11 +99,33 @@ public enum Localizer {
         "Start Keyfari when you log in": Entry(chinese: "登录系统时自动启动 Keyfari", japanese: "ログイン時に Keyfari を自動的に起動する"),
         "Updates": Entry(chinese: "更新", japanese: "アップデート"),
         "Check for updates": Entry(chinese: "检查更新", japanese: "アップデートを確認"),
-        "Once a day, looks for a newer version. Nothing about you or this Mac is sent": Entry(
-            chinese: "每天检查一次是否有新版本,不发送任何关于你或这台 Mac 的信息", japanese: "1 日 1 回、新しいバージョンを確認します。あなたやこの Mac に関する情報は送信しません"),
+        "Checks daily and prepares the latest update in the background. Only installs after you confirm": Entry(
+            chinese: "每天自动检查并在后台准备好最新版本，仅在你确认后才安装和重启",
+            japanese: "毎日確認して最新バージョンをバックグラウンドで準備します。確認後にのみインストールと再起動を行います"),
         "Version %@": Entry(chinese: "版本 %@", japanese: "バージョン %@"),
         "Check Now": Entry(chinese: "立即检查", japanese: "今すぐ確認"),
         "Check for Updates…": Entry(chinese: "检查更新…", japanese: "アップデートを確認…"),
+        "Install Keyfari %@…": Entry(chinese: "安装 Keyfari %@…", japanese: "Keyfari %@ をインストール…"),
+        "Keyfari %@ is ready to install.": Entry(chinese: "Keyfari %@ 已准备好安装。", japanese: "Keyfari %@ をインストールする準備ができました。"),
+        "You have version %@. Keyfari restarts after the update.": Entry(
+            chinese: "当前版本为 %@。更新后 Keyfari 会重新启动。", japanese: "現在のバージョンは %@ です。アップデート後に Keyfari が再起動します。"),
+        "Update and Restart": Entry(chinese: "更新并重新启动", japanese: "アップデートして再起動"),
+        "Later": Entry(chinese: "稍后", japanese: "あとで"),
+        "Keyfari is up to date.": Entry(chinese: "Keyfari 已是最新版本。", japanese: "Keyfari は最新です。"),
+        "Version %@ is the newest version.": Entry(chinese: "版本 %@ 已是最新版本。", japanese: "バージョン %@ が最新です。"),
+        "Could not verify the latest update.": Entry(chinese: "无法确认最新版本。", japanese: "最新バージョンを確認できませんでした。"),
+        "You appear to be offline. Keyfari %@ is still cached; try again when you are connected.": Entry(
+            chinese: "当前似乎处于离线状态。已下载的 Keyfari %@ 缓存已保留，请在联网后重试。",
+            japanese: "オフラインのようです。ダウンロード済みの Keyfari %@ は保持しています。接続後に再試行してください。"),
+        "Could not check for updates.": Entry(chinese: "无法检查更新。", japanese: "アップデートを確認できませんでした。"),
+        "Check the internet connection, then try again.": Entry(
+            chinese: "请检查网络连接，然后重试。", japanese: "インターネット接続を確認してから、もう一度お試しください。"),
+        "Keyfari %@ is available. Preparing it in the background…": Entry(
+            chinese: "发现更新版本 Keyfari %@，正在后台准备…", japanese: "新しいバージョン Keyfari %@ が見つかりました。バックグラウンドで準備しています…"),
+        "Could not download the update.": Entry(chinese: "无法下载更新。", japanese: "アップデートをダウンロードできませんでした。"),
+        "Could not install the update.": Entry(chinese: "无法安装更新。", japanese: "アップデートをインストールできませんでした。"),
+        "The downloaded update is kept. Try again later.": Entry(
+            chinese: "已下载的更新缓存已保留，请稍后重试。", japanese: "ダウンロード済みのアップデートは保持しています。あとでもう一度お試しください。"),
         "Show menu bar icon": Entry(chinese: "显示菜单栏图标", japanese: "メニューバーにアイコンを表示"),
         "When hidden, open Keyfari again to get back to these settings": Entry(
             chinese: "隐藏后,再次打开 Keyfari 即可回到这里", japanese: "非表示のときは、Keyfari をもう一度開くとこの設定に戻れます"),

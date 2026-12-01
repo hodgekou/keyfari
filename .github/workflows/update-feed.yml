@@ -1,6 +1,6 @@
 name: Update feed
 
-# Points the Homebrew cask and the update feed at a release that is already published.
+# Points the update feed at a release that is already published.
 # The release workflow does this by itself; this is for doing it again, for example after
 # the signing key was missing or wrong when the release went out.
 on:
@@ -44,24 +44,19 @@ jobs:
       - name: Download the released disk image
         run: gh release download "v$VERSION" --pattern "Keyfari-$VERSION.dmg" --dir "$RUNNER_TEMP"
 
-      - name: Point the Homebrew cask and the update feed at the release
+      - name: Point the update feed at the release
         env:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
           MAIN_DEPLOY_KEY: ${{ secrets.MAIN_DEPLOY_KEY }}
         run: |
           scripts/publish-feed.sh "$VERSION" "$RUNNER_TEMP/Keyfari-$VERSION.dmg"
-          git add Casks/keyfari.rb site/appcast.xml
+          git add site/appcast.xml
           if git diff --cached --quiet; then
             echo "Nothing changed"
             exit 0
           fi
           git config user.name "hz.kou"
           git config user.email "49755533+hodgekou@users.noreply.github.com"
-          git commit -m "Point the cask and the update feed at $VERSION"
+          git commit -m "Point the update feed at $VERSION"
           # The push starts the workflow that publishes the site, which carries the feed.
           scripts/push-to-main.sh
-
-      - name: Copy the cask to the Homebrew tap
-        env:
-          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-        run: scripts/sync-tap.sh

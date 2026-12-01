@@ -102,8 +102,11 @@ internal sealed class WelcomeWindow : Window
             Tr("Startup"),
             Ui.ToggleRow(Tr("Launch at login"), Tr("Start Keyfari when you sign in to Windows"), settings.LaunchAtLogin,
                 on => Update(s => s with { LaunchAtLogin = on })),
-            Ui.ToggleRow(Tr("Check for updates"), Tr("Once a day, looks for a newer version. Nothing about you or this computer is sent"),
-                settings.UpdateCheckEnabled, on => Update(s => s with { UpdateCheckEnabled = on })));
+            Ui.ToggleRow(
+                Tr("Check for updates"),
+                Tr("Checks daily and prepares the latest update in the background. Only installs after you confirm"),
+                settings.UpdateCheckEnabled,
+                on => Update(s => s with { UpdateCheckEnabled = on })));
         yield return Ui.Notice(Tr("Keyfari lives in the notification area, next to the clock. Its menu opens the settings and this guide again."));
     }
 
