@@ -213,6 +213,27 @@ public class UpdateWorkflowTests
         Assert.Equal(["4.0.0"], backend.AppliedVersions);
     }
 
+    [Fact]
+    public async Task ReentrantCheckDuringConfirmationCoalescesOntoInstall()
+    {
+        var v1 = UpdateVersion.Parse("1.0.0")!;
+        var v4 = MakePackage("4.0.0", "sha4");
+        var backend = new FakeUpdateBackend(v1, [RemoteCheckResult.Available(v4)], initialStaged: v4);
+        var presenter = new FakeUpdatePresenter([true]);
+        var workflow = new UpdateWorkflow(backend, presenter, automaticUpdatesEnabled: true);
+        Task? reentrant = null;
+        // A modal confirmation dialog pumps messages, so a timer tick can start a check meanwhile.
+        presenter.OnConfirm = () => reentrant = workflow.RunBackgroundCheckAsync();
+
+        workflow.RestoreStagedState();
+        var install = workflow.InstallStagedOrCheckAsync()!;
+        await install;
+
+        Assert.Same(install, reentrant);
+        Assert.Equal(1, backend.CheckCount);
+        Assert.Equal(["4.0.0"], backend.AppliedVersions);
+    }
+
     private static UpdatePackageInfo MakePackage(string version, string sha256) =>
         new(UpdateVersion.Parse(version)!, $"Keyfari-{version}-win-x64-full.nupkg", sha256, null, 4096);
 
@@ -311,9 +332,12 @@ public class UpdateWorkflowTests
 
         public void OnStateChanged(UpdatePackageInfo? stagedUpdate, bool isBusy) { }
 
+        public Action? OnConfirm { get; set; }
+
         public bool ConfirmInstall(UpdatePackageInfo staged)
         {
             PromptedVersions.Add(staged.Version.RawValue);
+            OnConfirm?.Invoke();
             return confirmResponses.Count > 0 && confirmResponses.Dequeue();
         }
 

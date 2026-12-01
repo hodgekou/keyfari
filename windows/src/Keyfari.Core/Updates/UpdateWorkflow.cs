@@ -130,8 +130,13 @@ public sealed class UpdateWorkflow
         inFlightCts = cts;
         NotifyPresenter();
 
-        var task = RunGuardedAsync(operation, cts);
+        // Publish the in-flight task before the operation body runs. The body can complete
+        // synchronously (its cleanup must not be overwritten by a stale, finished task) and can
+        // re-enter through a modal confirmation dialog (re-entrant calls must coalesce onto it).
+        var starter = new Task<Task>(() => RunGuardedAsync(operation, cts));
+        var task = starter.Unwrap();
         inFlightTask = task;
+        starter.RunSynchronously();
         return task;
     }
 
@@ -319,7 +324,7 @@ public sealed class UpdateWorkflow
                     catch (Exception exception) when (exception is not OutOfMemoryException)
                     {
                         IsInstalling = false;
-                lastPromptedVersion = null;
+                        lastPromptedVersion = null;
                         NotifyPresenter();
                         presenter.NotifyInstallFailed(readyToInstall.Version.RawValue);
                     }
