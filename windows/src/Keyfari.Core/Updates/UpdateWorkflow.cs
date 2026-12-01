@@ -319,6 +319,7 @@ public sealed class UpdateWorkflow
                     catch (Exception exception) when (exception is not OutOfMemoryException)
                     {
                         IsInstalling = false;
+                lastPromptedVersion = null;
                         NotifyPresenter();
                         presenter.NotifyInstallFailed(readyToInstall.Version.RawValue);
                     }
