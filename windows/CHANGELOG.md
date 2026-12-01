@@ -4,6 +4,12 @@ All notable changes to Keyfari for Windows are recorded here. The macOS version 
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-01
+
+### Added
+
+- **Star on GitHub** in the notification area menu and in the **About** pane of the settings: stars the repository directly with the GitHub CLI (`gh`) when available and signed in, or opens the repository in the browser otherwise, alongside a dedicated button to open the repository in the browser.
+
 ## [0.2.0] - 2026-11-30
 
 ### Added
