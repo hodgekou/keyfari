@@ -27,7 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var aboutWindow: NSWindow?
     private var welcomeMenuItem: NSMenuItem?
     private var aboutMenuItem: NSMenuItem?
-    private var repositoryMenuItem: NSMenuItem?
+    private var starMenuItem: NSMenuItem?
     private var moreMenuItem: NSMenuItem?
     private var siblingMenuItems: [(item: NSMenuItem, product: Product)] = []
     private var allProjectsMenuItem: NSMenuItem?
@@ -125,10 +125,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         about.target = self
         menu.addItem(about)
         aboutMenuItem = about
-        let repository = linkMenuItem(title: "GitHub Repository", url: ProductCatalog.own.repositoryURL)
-        repository.image = Self.menuSymbol("chevron.left.forwardslash.chevron.right")
-        menu.addItem(repository)
-        repositoryMenuItem = repository
+        let star = NSMenuItem(title: "Star Keyfari on GitHub", action: #selector(starRepository), keyEquivalent: "")
+        star.image = Self.menuSymbol("star")
+        star.target = self
+        menu.addItem(star)
+        starMenuItem = star
         // The other projects sit in a submenu of their own, so they are not taken for parts of Keyfari.
         let more = NSMenuItem(title: "More from hodgekou", action: nil, keyEquivalent: "")
         more.image = Self.menuSymbol("square.grid.2x2")
@@ -233,6 +234,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func openLink(_ sender: NSMenuItem) {
         ProductLinks.open(sender.representedObject as? URL)
+    }
+
+    @objc private func starRepository() {
+        store.gitHubStar.starOrOpen()
     }
 
     /// The submenu of the other projects. Its items are made once, here: AppKit does not allow a
@@ -440,7 +445,8 @@ extension AppDelegate: NSMenuDelegate {
         updateMenuItem?.title = tr("Check for Updates…")
         welcomeMenuItem?.title = tr("Welcome Guide…")
         aboutMenuItem?.title = tr("About Keyfari")
-        repositoryMenuItem?.title = tr("GitHub Repository")
+        starMenuItem?.title = tr("Star Keyfari on GitHub")
+        starMenuItem?.image = Self.menuSymbol(store.gitHubStar.hasStarred ? "star.fill" : "star")
         moreMenuItem?.title = tr("More from hodgekou")
         quitMenuItem?.title = tr("Quit Keyfari")
         guard let item = ignoreMenuItem else { return }

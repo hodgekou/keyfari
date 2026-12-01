@@ -14,6 +14,8 @@ internal static class DataFolder
     public const string UsageFile = "usage.json";
     /// <summary>Present once the welcome guide was offered; its contents do not matter.</summary>
     public const string WelcomeMarkerFile = "welcome-shown";
+    /// <summary>Present once Keyfari was starred via the GitHub CLI; its contents do not matter.</summary>
+    public const string StarredSelfMarkerFile = "starred-self";
 
     public static string Root { get; } = Path.GetFullPath(Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify),
