@@ -16,19 +16,19 @@ internal sealed class TrayIcon : IDisposable
     private readonly Forms.ToolStripMenuItem updateItem;
     private readonly Forms.ToolStripMenuItem welcomeItem;
     private readonly Forms.ToolStripMenuItem aboutItem;
-    private readonly Forms.ToolStripMenuItem repositoryItem;
+    private readonly Forms.ToolStripMenuItem starItem;
     private readonly Forms.ToolStripMenuItem moreItem;
     private readonly Forms.ToolStripMenuItem quitItem;
     private readonly Func<bool> canCheckForUpdates;
 
-    public TrayIcon(Action openSettings, Action checkForUpdates, Func<bool> canCheckForUpdates, Action openWelcome, Action openAbout, Action quit)
+    public TrayIcon(Action openSettings, Action checkForUpdates, Func<bool> canCheckForUpdates, Action openWelcome, Action openAbout, Action starRepository, Action quit)
     {
         this.canCheckForUpdates = canCheckForUpdates;
         settingsItem = new Forms.ToolStripMenuItem("", null, (_, _) => openSettings());
         updateItem = new Forms.ToolStripMenuItem("", null, (_, _) => checkForUpdates());
         welcomeItem = new Forms.ToolStripMenuItem("", null, (_, _) => openWelcome());
         aboutItem = new Forms.ToolStripMenuItem("", null, (_, _) => openAbout());
-        repositoryItem = new Forms.ToolStripMenuItem("", null, (_, _) => Links.Open(ProductCatalog.Own.Repository));
+        starItem = new Forms.ToolStripMenuItem("", null, (_, _) => starRepository());
         // The other projects sit in a submenu of their own, so they are not taken for parts of Keyfari.
         moreItem = new Forms.ToolStripMenuItem("");
         quitItem = new Forms.ToolStripMenuItem("", null, (_, _) => quit());
@@ -39,7 +39,7 @@ internal sealed class TrayIcon : IDisposable
         menu.Items.AddRange(
         [
             settingsItem, updateItem, welcomeItem,
-            new Forms.ToolStripSeparator(), aboutItem, repositoryItem, moreItem,
+            new Forms.ToolStripSeparator(), aboutItem, starItem, moreItem,
             new Forms.ToolStripSeparator(), quitItem,
         ]);
         // The texts are set each time the menu opens, so a language change shows without a restart.
@@ -78,7 +78,7 @@ internal sealed class TrayIcon : IDisposable
         updateItem.Enabled = canCheckForUpdates();
         welcomeItem.Text = Tr("Welcome Guide…");
         aboutItem.Text = Tr("About Keyfari");
-        repositoryItem.Text = Tr("GitHub Repository");
+        starItem.Text = Tr("Star Keyfari on GitHub");
         moreItem.Text = Tr("More from hodgekou");
         RefreshMoreItems();
         quitItem.Text = Tr("Quit Keyfari");

@@ -245,6 +245,76 @@ struct ProductRow: View {
     }
 }
 
+/// The Star guidance row for Keyfari itself: one-click `gh` star with silent browser fallback,
+/// paired with an equal-height button that always opens the repository in the browser.
+struct SupportRow: View {
+    let controller: GitHubStarController
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var starGold: Color {
+        colorScheme == .dark
+            ? Color(red: 251.0 / 255.0, green: 191.0 / 255.0, blue: 36.0 / 255.0)
+            : Color(red: 217.0 / 255.0, green: 119.0 / 255.0, blue: 6.0 / 255.0)
+    }
+
+    private var primaryTitle: String {
+        if controller.isStarring { return tr("Starring…") }
+        if controller.hasStarred { return tr("Starred") }
+        return tr("Star on GitHub")
+    }
+
+    private var showFilledStar: Bool {
+        controller.hasStarred || controller.isHoveringStarButton
+    }
+
+    var body: some View {
+        SettingRow("Support Keyfari", detail: "Enjoying Keyfari? A GitHub star helps others discover it.") {
+            HStack(spacing: 6) {
+                Button {
+                    controller.starOrOpen()
+                } label: {
+                    HStack(spacing: 5) {
+                        if controller.isStarring {
+                            ProgressView()
+                                .controlSize(.small)
+                                .scaleEffect(0.72)
+                                .frame(width: 13, height: 13)
+                        } else {
+                            Image(systemName: showFilledStar ? "star.fill" : "star")
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundStyle(starGold)
+                                .scaleEffect(controller.isHoveringStarButton && !controller.hasStarred && !reduceMotion ? 1.12 : 1.0)
+                                .animation(reduceMotion ? nil : .easeInOut(duration: 0.16), value: controller.isHoveringStarButton)
+                                .frame(width: 13, height: 13)
+                        }
+                        Text(primaryTitle)
+                    }
+                    .frame(height: 16)
+                }
+                .buttonStyle(.bordered)
+                .disabled(controller.isStarring)
+                .onHover { hovering in
+                    controller.isHoveringStarButton = hovering
+                }
+                .help(ProductLinks.shortAddress(ProductCatalog.own.repository))
+
+                Button {
+                    controller.openRepositoryInBrowser()
+                } label: {
+                    Image(systemName: "arrow.up.right")
+                        .font(.system(size: 11, weight: .semibold))
+                        .frame(width: 13, height: 16)
+                }
+                .buttonStyle(.bordered)
+                .help(tr("Open repository in browser"))
+                .accessibilityLabel(tr("Open repository in browser"))
+            }
+            .fixedSize()
+        }
+    }
+}
+
 struct StatusPill: View {
     let text: String
     let tint: Color

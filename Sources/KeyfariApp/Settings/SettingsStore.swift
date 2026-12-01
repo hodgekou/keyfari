@@ -16,6 +16,7 @@ final class SettingsStore {
     @ObservationIgnored private let log = Logger(subsystem: "app.keyfari.Keyfari", category: "settings")
     let usageStats: UsageStatsStore
     let labelMemory: LabelMemory
+    let gitHubStar: GitHubStarController
 
     /// Called after the settings changed.
     @ObservationIgnored var onChange: (@MainActor () -> Void)?
@@ -52,6 +53,7 @@ final class SettingsStore {
         self.defaults = defaults
         usageStats = UsageStatsStore(defaults: defaults)
         labelMemory = LabelMemory(defaults: defaults)
+        gitHubStar = GitHubStarController(defaults: defaults)
         if let data = defaults.data(forKey: Self.key),
             let stored = try? JSONDecoder().decode(Settings.self, from: data)
         {

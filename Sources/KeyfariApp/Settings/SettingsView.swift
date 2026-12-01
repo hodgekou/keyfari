@@ -455,9 +455,13 @@ struct SettingsView: View {
     private var about: some View {
         let tint = SettingsPane.about.tint
         Card(ProductCatalog.own.name, symbol: "keyboard", tint: tint) {
-            ProductRow(product: ProductCatalog.own)
+            SettingRow(ProductCatalog.own.name, detail: ProductCatalog.own.tagline) {
+                Text(tr("Version %@", AppUpdater.currentVersion))
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+            }
             RowDivider()
-            SettingRow(tr("Version %@", AppUpdater.currentVersion)) { EmptyView() }
+            SupportRow(controller: store.gitHubStar)
         }
         // A block of its own, so the other projects are not taken for parts of Keyfari.
         Card("More from hodgekou", symbol: "square.grid.2x2.fill", tint: tint) {

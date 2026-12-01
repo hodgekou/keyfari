@@ -31,12 +31,14 @@ internal sealed class AppController : IModeHost, IDisposable
         Usage = UsageStore.Load();
         // Velopack ends the process without the WPF exit event, so everything is undone before it restarts.
         Updater = new AppUpdater(Store, () => OpenWindow, Dispose);
+        GitHubStar = new GitHubStarController(() => tray?.ShowNotification("Keyfari", Tr("Thanks! Starred Keyfari on GitHub."), isWarning: false));
     }
 
     public SettingsStore Store { get; }
     public LabelStore LabelStore { get; }
     public UsageStore Usage { get; }
     public AppUpdater Updater { get; }
+    public GitHubStarController GitHubStar { get; }
 
     /// <summary>The shortcuts Windows refused at the last registration, usually because another application holds them.</summary>
     public IReadOnlyList<Shortcut> RefusedShortcuts { get; private set; } = [];
@@ -59,7 +61,7 @@ internal sealed class AppController : IModeHost, IDisposable
         LaunchAtLogin.Apply(Store.Settings.LaunchAtLogin);
 
         // The icon comes first: refused shortcuts are reported next to it.
-        tray = new TrayIcon(OpenSettings, Updater.CheckNow, () => Updater.InstallsUpdates, OpenWelcome, OpenAbout, Quit)
+        tray = new TrayIcon(OpenSettings, Updater.CheckNow, () => Updater.InstallsUpdates, OpenWelcome, OpenAbout, GitHubStar.StarOrOpen, Quit)
         {
             Visible = Store.Settings.ShowTrayIcon,
         };

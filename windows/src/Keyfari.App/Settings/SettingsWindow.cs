@@ -66,6 +66,7 @@ internal sealed class SettingsWindow : Window
         app.RefusedShortcutsChanged += RefusedShortcutsChanged;
         app.UsageChanged += UsageChanged;
         app.LabelStore.Changed += LabelsChanged;
+        app.GitHubStar.StateChanged += GitHubStarChanged;
         Closed += (_, _) =>
         {
             L10n.LanguageChanged -= DeferredLanguageChange;
@@ -73,6 +74,7 @@ internal sealed class SettingsWindow : Window
             app.RefusedShortcutsChanged -= RefusedShortcutsChanged;
             app.UsageChanged -= UsageChanged;
             app.LabelStore.Changed -= LabelsChanged;
+            app.GitHubStar.StateChanged -= GitHubStarChanged;
             capture.Dispose();
         };
 
@@ -126,6 +128,11 @@ internal sealed class SettingsWindow : Window
     {
         // Not while a label is being typed: the draft would be lost.
         if (pane == SettingsPane.Hints && !scroller.IsKeyboardFocusWithin) Rebuild(keepScroll: true);
+    }
+
+    private void GitHubStarChanged()
+    {
+        if (pane == SettingsPane.About) Rebuild(keepScroll: true);
     }
 
     private void Rebuild(bool keepScroll)

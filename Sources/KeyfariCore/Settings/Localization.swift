@@ -356,6 +356,18 @@ public enum Localizer {
         "About Keyfari": Entry(chinese: "关于 Keyfari", japanese: "Keyfari について"),
         "This project and more from hodgekou": Entry(chinese: "本项目以及 hodgekou 的其他项目", japanese: "このプロジェクトと hodgekou のほかのプロジェクト"),
         "GitHub Repository": Entry(chinese: "GitHub 仓库", japanese: "GitHub リポジトリ"),
+        "Star Keyfari on GitHub": Entry(chinese: "给 Keyfari 点个 Star", japanese: "GitHub で Keyfari にスターを付ける"),
+        "Support Keyfari": Entry(chinese: "支持 Keyfari", japanese: "Keyfari を応援する"),
+        "Enjoying Keyfari? A GitHub star helps others discover it.": Entry(
+            chinese: "觉得好用？在 GitHub 点个 Star，帮助更多人发现它",
+            japanese: "気に入っていただけましたか？GitHub でスターを付けると、ほかの人にも見つけてもらいやすくなります。"),
+        "Star on GitHub": Entry(chinese: "点个 Star", japanese: "スターを付ける"),
+        "Starring…": Entry(chinese: "正在点 Star…", japanese: "スターを付けています…"),
+        "Starred": Entry(chinese: "已点 Star", japanese: "スター済み"),
+        "Open repository in browser": Entry(chinese: "在浏览器中打开 GitHub 仓库", japanese: "ブラウザで GitHub リポジトリを開く"),
+        "Thanks! Starred Keyfari on GitHub.": Entry(
+            chinese: "感谢支持！已为 Keyfari 点亮 Star",
+            japanese: "応援ありがとうございます！GitHub で Keyfari にスターを付けました。"),
         "View on GitHub": Entry(chinese: "在 GitHub 上查看", japanese: "GitHub で見る"),
         "More from hodgekou": Entry(chinese: "hodgekou 的更多项目", japanese: "hodgekou のほかのプロジェクト"),
         "All projects by hodgekou": Entry(chinese: "hodgekou 的全部项目", japanese: "hodgekou のすべてのプロジェクト"),
