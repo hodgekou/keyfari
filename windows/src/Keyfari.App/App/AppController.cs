@@ -30,7 +30,11 @@ internal sealed class AppController : IModeHost, IDisposable
         LabelStore = LabelStore.Load();
         Usage = UsageStore.Load();
         // Velopack ends the process without the WPF exit event, so everything is undone before it restarts.
-        Updater = new AppUpdater(Store, () => OpenWindow, Dispose);
+        Updater = new AppUpdater(
+            Store,
+            () => OpenWindow,
+            Dispose,
+            (title, text) => tray?.ShowNotification(title, text, isWarning: false));
         GitHubStar = new GitHubStarController(() => tray?.ShowNotification("Keyfari", Tr("Thanks! Starred Keyfari on GitHub."), isWarning: false));
     }
 
@@ -61,7 +65,15 @@ internal sealed class AppController : IModeHost, IDisposable
         LaunchAtLogin.Apply(Store.Settings.LaunchAtLogin);
 
         // The icon comes first: refused shortcuts are reported next to it.
-        tray = new TrayIcon(OpenSettings, Updater.CheckNow, () => Updater.InstallsUpdates, OpenWelcome, OpenAbout, GitHubStar.StarOrOpen, Quit)
+        tray = new TrayIcon(
+            OpenSettings,
+            Updater.CheckOrInstallFromMenu,
+            () => Updater.InstallsUpdates,
+            () => Updater.StagedVersion,
+            OpenWelcome,
+            OpenAbout,
+            GitHubStar.StarOrOpen,
+            Quit)
         {
             Visible = Store.Settings.ShowTrayIcon,
         };

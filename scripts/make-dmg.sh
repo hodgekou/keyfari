@@ -24,7 +24,7 @@ trap 'rm -rf "$staging"' EXIT
 ditto "$app" "$staging/Keyfari.app"
 ln -s /Applications "$staging/Applications"
 
-rm -f "$dmg"
+rm -f "$dmg" "$dmg.sha256"
 if diskutil image create from --help >/dev/null 2>&1; then
   # Newer systems deprecate `hdiutil create`, and there it fails outright.
   diskutil image create from --format UDZO --volumeName "Keyfari" "$staging" "$dmg" >/dev/null
@@ -42,5 +42,9 @@ else
   done
 fi
 
+dmg_dir="$(dirname "$dmg")"
+dmg_name="$(basename "$dmg")"
+(cd "$dmg_dir" && shasum -a 256 "$dmg_name" > "$dmg_name.sha256")
+
 echo "Created $dmg"
-shasum -a 256 "$dmg"
+cat "$dmg.sha256"

@@ -1,15 +1,15 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-only
-# Points the Homebrew cask and the update feed at a released disk image.
+# Signs a released disk image and adds it to the Sparkle update feed (site/appcast.xml).
 #
 # Usage: scripts/publish-feed.sh <version> <path to Keyfari-<version>.dmg>
 #
 # Environment:
 #   SPARKLE_PRIVATE_KEY  The private half of the update key, as exported by Sparkle's
-#                        generate_keys. Without it only the cask is updated.
+#                        generate_keys. Without it the feed is not modified.
 #
-# Changes Casks/keyfari.rb and site/appcast.xml in the working tree; committing is left
-# to the caller. The key is never written to disk or printed.
+# Changes site/appcast.xml in the working tree; committing is left to the caller.
+# The key is never written to disk or printed.
 set -euo pipefail
 
 if [ "$#" -ne 2 ]; then
@@ -28,10 +28,6 @@ if [ ! -f "$image" ]; then
 fi
 
 cd "$(dirname "$0")/.."
-
-sha="$(shasum -a 256 "$image" | cut -d ' ' -f 1)"
-sed -i '' -E "s/^  version \".*\"/  version \"$version\"/; s/^  sha256 \".*\"/  sha256 \"$sha\"/" Casks/keyfari.rb
-echo "Pointed the cask at $version"
 
 # A key pasted with a line break or a space at the end is still the same key.
 key="$(printf '%s' "${SPARKLE_PRIVATE_KEY:-}" | tr -d '[:space:]')"

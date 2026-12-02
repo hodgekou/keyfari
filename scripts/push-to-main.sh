@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Pushes the checked-out commit to main with the repository's deploy key. main only takes
 # changes through pull requests; the deploy key is the one actor its ruleset lets push directly,
-# so the release workflows can point the cask and the update feed at a new release.
+# so the release workflows can point the update feed at a new release.
 # A push made with the key, unlike one made with the job's token, starts the workflows that
 # watch main, such as the one that publishes the site and the update feed with it.
 #

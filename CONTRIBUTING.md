@@ -40,8 +40,8 @@ Local builds use ad hoc signing by default. After a rebuild macOS may ask for pe
 | `Tests/KeyfariCoreTests` | Unit tests, one file per suite. |
 | `Resources` | `Info.plist`, the application icon and the sounds. |
 | `scripts` | Building, testing, linting, checking the repository, packaging and drawing the icon. |
-| `site` | The landing page, published to GitHub Pages. |
-| `Casks` | The Homebrew cask. |
+| `site` | The landing page and Sparkle update feed (`site/appcast.xml`), published to GitHub Pages. |
+| `install.sh` | The macOS one-command installer and uninstaller. |
 
 ## Before you open a pull request
 
@@ -57,7 +57,7 @@ Every pull request that touches more than `windows/` runs four jobs (the Windows
 - **Build and test**: the package builds without warnings and the unit tests pass.
 - **Lint and repository checks**: `scripts/lint.sh` and `scripts/check-repo.sh`.
 - **Package the app**: a universal release build is assembled, signed ad hoc and packed into a disk image. The image is kept with the run for a week, so a change can be tried without building it.
-- **Check shell scripts**: ShellCheck on `scripts/*.sh`.
+- **Check shell scripts**: ShellCheck on `install.sh` and `scripts/*.sh`.
 
 `main` only takes changes through pull requests, and only once **CI result** and **CI for Windows result** pass. Each sums up its workflow: a platform's checks that a change does not need are skipped and count as passed.
 
@@ -105,11 +105,11 @@ iconutil -c icns /tmp/AppIcon.iconset -o Resources/AppIcon.icns
 1. Add a section for the new version to `CHANGELOG.md`, set the same version in `Resources/Info.plist`, and get both onto `main`. `scripts/check-repo.sh` fails when the two disagree.
 2. Tag that commit and push the tag: `git tag v0.2.0 && git push origin v0.2.0`.
 
-The `Release` workflow first checks that the tag has a section in the changelog, then builds a universal app, signs the update and adds it to the update feed, packs it into a disk image, publishes a GitHub release with that section as its notes, and points `Casks/keyfari.rb` at the new image. Last, `scripts/sync-tap.sh` copies the cask to [the public Homebrew tap](https://github.com/hodgekou/homebrew-keyfari), so new installations get the latest disk image. That needs the repository secret `HOMEBREW_TAP_TOKEN`, a token that may write to the tap; without it the workflow says so and the cask has to be copied by hand.
+The `Release` workflow first checks that the tag has a section in the changelog, then builds a universal app, packs it into a disk image together with a `.sha256` checksum file, publishes a GitHub release with that section as its notes, and runs `scripts/publish-feed.sh` to sign the update and add it to `site/appcast.xml`.
 
 ### The deploy key
 
-`main` takes no direct pushes, so the workflows commit the cask and the feed with a deploy key, the one actor the ruleset lets push to `main`. `scripts/push-to-main.sh` uses it for that one push; unlike the job's own token, a push made with it starts the `Site` workflow, which publishes the new feed. The private half is the repository secret `MAIN_DEPLOY_KEY`. Without it the step fails after the release is published; set the key up and run `Update feed` with the version.
+`main` takes no direct pushes, so the workflows commit the updated feed with a deploy key, the one actor the ruleset lets push to `main`. `scripts/push-to-main.sh` uses it for that one push; unlike the job's own token, a push made with it starts the `Site` workflow, which publishes the new feed. The private half is the repository secret `MAIN_DEPLOY_KEY`. Without it the step fails after the release is published; set the key up and run `Update feed` with the version.
 
 To set it up once, as a maintainer:
 

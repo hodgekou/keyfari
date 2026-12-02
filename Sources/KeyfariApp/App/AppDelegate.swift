@@ -62,6 +62,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         permissionTimer?.invalidate()
+        updates.stop()
     }
 
     /// Loads the text recognition models in the background, so the first activation does not wait for them.
@@ -199,7 +200,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func checkForUpdates() {
-        updates.checkNow()
+        updates.checkOrInstallFromMenu()
     }
 
     // MARK: About and the other projects
@@ -442,7 +443,11 @@ extension AppDelegate: NSMenuDelegate {
             entry.item.title = "\(tr(entry.title))    \(settings[keyPath: entry.shortcut].displayString)"
         }
         settingsMenuItem?.title = tr("Settings…")
-        updateMenuItem?.title = tr("Check for Updates…")
+        if let stagedVersion = updates.stagedVersion {
+            updateMenuItem?.title = tr("Install Keyfari %@…", stagedVersion)
+        } else {
+            updateMenuItem?.title = tr("Check for Updates…")
+        }
         welcomeMenuItem?.title = tr("Welcome Guide…")
         aboutMenuItem?.title = tr("About Keyfari")
         starMenuItem?.title = tr("Star Keyfari on GitHub")

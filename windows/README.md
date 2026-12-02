@@ -19,7 +19,7 @@ The .NET runtime comes with the installer; nothing else needs to be installed fi
 2. Under **Assets**, download `Keyfari-win-x64-Setup.exe`, or `Keyfari-win-arm64-Setup.exe` on an Arm PC.
 3. Run it. It needs no administrator rights and installs Keyfari for your account only.
 
-Keyfari checks for updates daily and installs them itself. To remove it, open **Settings > Apps > Installed apps**, find Keyfari and choose **Uninstall**.
+Keyfari checks for updates daily and pre-downloads the latest compatible full release in the background, only installing and restarting after you confirm (re-checking before install so a stale cache is refreshed automatically and preserving the cache if you are offline). To remove it, open **Settings > Apps > Installed apps**, find Keyfari and choose **Uninstall**.
 
 ## First launch
 

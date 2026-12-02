@@ -1,7 +1,7 @@
 name: Release
 
-# Pushing a tag such as v0.2.0 builds a universal app, packs it into a disk image,
-# publishes a GitHub release and points the Homebrew cask at it.
+# Pushing a tag such as v0.2.0 builds a universal app, packs it into a disk image with a SHA-256
+# checksum file, publishes a GitHub release and updates the Sparkle update feed.
 on:
   push:
     tags: ["v*"]
@@ -63,10 +63,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: >
-          gh release create "$GITHUB_REF_NAME" "build/Keyfari-$VERSION.dmg"
+          gh release create "$GITHUB_REF_NAME" "build/Keyfari-$VERSION.dmg" "build/Keyfari-$VERSION.dmg.sha256"
           --title "Keyfari $VERSION" --notes-file build/notes.md
 
-      - name: Point the Homebrew cask and the update feed at the release
+      - name: Point the update feed at the release
         env:
           GH_TOKEN: ${{ github.token }}
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
@@ -77,15 +77,10 @@ jobs:
           git fetch origin main
           git checkout main
           scripts/publish-feed.sh "$VERSION" "$RUNNER_TEMP/Keyfari-$VERSION.dmg"
-          git add Casks/keyfari.rb site/appcast.xml
+          git add site/appcast.xml
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "hz.kou"
           git config user.email "49755533+hodgekou@users.noreply.github.com"
-          git commit -m "Point the cask and the update feed at $VERSION"
+          git commit -m "Point the update feed at $VERSION"
           # The push starts the workflow that publishes the site, which carries the feed.
           scripts/push-to-main.sh
-
-      - name: Copy the cask to the Homebrew tap
-        env:
-          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-        run: scripts/sync-tap.sh

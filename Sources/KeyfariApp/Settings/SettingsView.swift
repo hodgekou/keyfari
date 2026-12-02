@@ -149,7 +149,8 @@ struct SettingsView: View {
         }
         Card("Updates", symbol: "arrow.down.circle.fill", tint: tint) {
             ToggleRow(
-                "Check for updates", detail: "Once a day, looks for a newer version. Nothing about you or this Mac is sent",
+                "Check for updates",
+                detail: "Checks daily and prepares the latest update in the background. Only installs after you confirm",
                 isOn: $store.settings.updateCheckEnabled, tint: tint)
             RowDivider()
             SettingRow(tr("Version %@", AppUpdater.currentVersion)) {

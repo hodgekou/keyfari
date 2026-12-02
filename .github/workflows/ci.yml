@@ -117,7 +117,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Run ShellCheck
-        run: shellcheck scripts/*.sh
+        run: shellcheck install.sh scripts/*.sh
 
   # The one check main requires. It passes when every check above passed or was not needed.
   result:

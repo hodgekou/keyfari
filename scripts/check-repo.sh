@@ -13,7 +13,9 @@ failures=0
 # The files Git knows about or would add: tracked ones, and new ones that are not ignored, so
 # the checks also see a file before its first commit.
 repo_files() {
-  git ls-files --cached --others --exclude-standard -- "$@"
+  git ls-files --cached --others --exclude-standard -- "$@" | while IFS= read -r path; do
+    [ -e "$path" ] && printf '%s\n' "$path"
+  done
 }
 
 fail() {
@@ -28,14 +30,14 @@ while IFS= read -r file; do
     fail "$file has no SPDX licence identifier in its first three lines"
   fi
 done < <(
-  repo_files 'Sources/*.swift' 'Tests/*.swift' 'scripts/*' Package.swift \
+  repo_files 'Sources/*.swift' 'Tests/*.swift' 'scripts/*' install.sh Package.swift \
     'windows/*.cs' 'windows/*.csproj' 'windows/*.props' 'windows/*.ps1' 'windows/*.xaml' 'windows/*.sh'
 )
 
 # Every script can be run directly.
 while IFS= read -r file; do
   [ -x "$file" ] || fail "$file is not executable"
-done < <(repo_files 'scripts/*.sh' 'windows/*.sh')
+done < <(repo_files install.sh 'scripts/*.sh' 'windows/*.sh')
 
 # Every translated text is used somewhere. The English text is the key, so it appears
 # as a string literal wherever it is shown.
