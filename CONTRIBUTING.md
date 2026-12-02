@@ -16,6 +16,20 @@ scripts/check-repo.sh      # check licence headers, translations, documented pat
 
 `scripts/test.sh` exists because the Command Line Tools keep the Swift Testing macro plugin outside the compiler's default search path. With Xcode installed, plain `swift test` works too.
 
+### Checks before you commit and push
+
+`.pre-commit-config.yaml` runs most of CI's checks locally, so a mistake is caught before it reaches a pull request:
+
+```sh
+brew install pre-commit shellcheck actionlint
+pre-commit install         # installs the pre-commit and pre-push hooks
+```
+
+- **Before a commit**, when the commit touches what they cover: `scripts/lint.sh` (Swift files, `.swift-format`), ShellCheck on the scripts CI checks, and actionlint on the workflows. Housekeeping that CI does not check also runs: trailing whitespace and missing final newlines (fixed in place; `git add` the fix and commit again), YAML syntax, merge conflict markers, large files and private keys.
+- **Before a push**: `scripts/check-repo.sh` every time; the build with warnings as errors and `scripts/test.sh` when the pushed commits change `Sources/`, `Tests/` or the package files; and the Windows build, tests and `dotnet format --verify-no-changes` when they change `windows/` or `Resources/Sounds/`. Without the .NET SDK the Windows checks are skipped with a note, and CI for Windows still runs them.
+
+Packaging (`scripts/bundle.sh release`, the bundle checks, `scripts/make-dmg.sh` and `dotnet publish`) runs only in CI. A commit that only deletes files triggers none of the path-based checks. `pre-commit run --all-files` runs the commit checks by hand, and adding `--hook-stage pre-push` runs the push checks. `--no-verify` skips them for one commit or push; CI still runs everything.
+
 ### Packaging locally
 
 To build an optimised app for Apple silicon and package it in a disk image, run:

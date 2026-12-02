@@ -1,0 +1,105 @@
+# Local checks that catch what CI would, before a commit or a push leaves the machine.
+#
+# Install once:             brew install pre-commit shellcheck actionlint && pre-commit install
+# Run the commit checks:    pre-commit run --all-files
+# Run the push checks:      pre-commit run --all-files --hook-stage pre-push
+# Skip them in a pinch:     git commit --no-verify / git push --no-verify (CI still runs everything)
+#
+# Before a commit only the quick checks run, when the commit touches what they cover. Before a
+# push, scripts/check-repo.sh always runs, and the macOS and Windows builds and tests run when
+# the pushed commits touch what they cover. The Windows checks need the .NET SDK and are skipped
+# with a note without it. A commit that only deletes files triggers none of the path-based
+# checks; run the push checks by hand after such a change. Packaging (bundle.sh release,
+# make-dmg.sh, dotnet publish) stays in CI.
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+
+repos:
+  # Housekeeping that CI does not check. The two fixers rewrite the file and stop the commit;
+  # `git add` the fix and commit again. Some of these hooks would also run before a push unless
+  # told otherwise, hence the explicit stages.
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+        stages: [pre-commit]
+      - id: end-of-file-fixer
+        stages: [pre-commit]
+      - id: check-yaml
+        stages: [pre-commit]
+      - id: check-merge-conflict
+        stages: [pre-commit]
+      - id: check-added-large-files
+        args: [--maxkb=2048]
+        stages: [pre-commit]
+      - id: detect-private-key
+        stages: [pre-commit]
+
+  - repo: local
+    hooks:
+      # ---- Before a commit ----
+
+      # The same check as the "Check formatting and style" step of ci.yml.
+      - id: swift-format
+        name: swift format (scripts/lint.sh)
+        entry: scripts/lint.sh
+        language: system
+        files: (\.swift$|^\.swift-format$|^scripts/lint\.sh$)
+        pass_filenames: false
+
+      # The same files ci.yml and ci-windows.yml give ShellCheck.
+      - id: shellcheck
+        name: shellcheck
+        entry: shellcheck
+        language: system
+        files: ^(install\.sh|scripts/[^/]+\.sh|windows/scripts/[^/]+\.sh)$
+
+      # Not in CI: catches mistakes in a workflow before it runs.
+      - id: actionlint
+        name: actionlint
+        entry: actionlint
+        language: system
+        files: ^\.github/workflows/[^/]+\.ya?ml$
+
+      # ---- Before a push ----
+
+      # Licence headers, translations, documented paths and versions. It reads the whole
+      # repository and takes a while, so it waits for the push, and runs on every push.
+      - id: check-repo
+        name: scripts/check-repo.sh
+        entry: scripts/check-repo.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+
+      # The "Build without warnings" and "Test" steps of ci.yml (a debug build; the release
+      # build is left to CI).
+      - id: swift-build-and-test
+        name: swift build (warnings as errors) and scripts/test.sh
+        entry: bash -c 'swift build -Xswiftc -warnings-as-errors && scripts/test.sh'
+        language: system
+        files: ^(Sources/|Tests/|Package\.(swift|resolved)$|scripts/test\.sh$)
+        pass_filenames: false
+        stages: [pre-push]
+
+      # The "Build and test (Windows)" and "Check formatting (Windows)" jobs of ci-windows.yml.
+      # verbose shows the note when dotnet is missing, which would otherwise read as "Passed".
+      - id: dotnet-build-test-format
+        name: dotnet build, test and format (Windows)
+        entry: >-
+          bash -c 'if ! command -v dotnet >/dev/null 2>&1; then
+          echo "dotnet not found: skipped the Windows build, tests and formatting check (CI for Windows still runs them).";
+          echo "Install the .NET SDK named in windows/global.json to run them here.";
+          exit 0; fi;
+          export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1;
+          cd windows
+          && dotnet build Keyfari.slnx -c Release -warnaserror
+          && dotnet test --project tests/Keyfari.Core.Tests -c Release --no-build
+          && dotnet format Keyfari.slnx --verify-no-changes'
+        language: system
+        files: ^(windows/|Resources/Sounds/)
+        pass_filenames: false
+        stages: [pre-push]
+        verbose: true
