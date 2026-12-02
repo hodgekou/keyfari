@@ -5,7 +5,12 @@
 Usage: scripts/update-appcast.py <version> <path to the disk image> <EdDSA signature>
 
 The signature comes from Sparkle's sign_update, run with the project's private key. This
-script never sees that key. The entry for a version that is already in the feed is replaced.
+script never sees that key. The entry for a version that is already in the feed is replaced;
+the entries of other versions are kept as they are.
+
+Releases after LAST_UNIVERSAL run on Apple silicon only. Their entries carry
+<sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>, so Sparkle (2.9 and later)
+does not offer them to Intel Macs, which keep finding LAST_UNIVERSAL in the feed instead.
 """
 
 import base64
@@ -20,6 +25,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FEED = os.path.join(ROOT, "site", "appcast.xml")
 RELEASES = "https://github.com/hodgekou/keyfari/releases"
 MINIMUM_SYSTEM = "14.0"
+# The last version built for both Apple silicon and Intel. Its entry must stay in the feed.
+LAST_UNIVERSAL = (0, 6, 1)
 ITEM = re.compile(r"    <item>.*?</item>\n", re.S)
 
 
@@ -59,6 +66,13 @@ def changes(version):
     return "\n".join(out)
 
 
+def hardware_requirements(version):
+    """The element that keeps a release from Intel Macs, or nothing for a universal one."""
+    if tuple(int(part) for part in version.split(".")) <= LAST_UNIVERSAL:
+        return ""
+    return "      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>\n"
+
+
 def item(version, length, signature, now):
     # "]]>" cannot appear inside a CDATA section; the changelog is escaped HTML, so it cannot occur.
     return f"""    <item>
@@ -68,7 +82,7 @@ def item(version, length, signature, now):
       <sparkle:version>{version}</sparkle:version>
       <sparkle:shortVersionString>{version}</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>{MINIMUM_SYSTEM}</sparkle:minimumSystemVersion>
-      <description><![CDATA[
+{hardware_requirements(version)}      <description><![CDATA[
 {changes(version)}
 ]]></description>
       <enclosure url="{RELEASES}/download/v{version}/Keyfari-{version}.dmg" sparkle:edSignature="{signature}" length="{length}" type="application/octet-stream"/>

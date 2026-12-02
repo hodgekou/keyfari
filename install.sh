@@ -8,6 +8,10 @@
 #   Install a specific version:
 #     curl -fsSL https://raw.githubusercontent.com/hodgekou/keyfari/main/install.sh | bash -s -- --version v0.6.1
 #
+#   Keyfari runs on Apple silicon only since the release after 0.6.1. On an Intel Mac this
+#   installer refuses newer releases and points to 0.6.1, the last version for Intel, which
+#   --version v0.6.1 installs.
+#
 #   Uninstall (add --purge to also remove settings and caches):
 #     curl -fsSL https://raw.githubusercontent.com/hodgekou/keyfari/main/install.sh | bash -s -- --uninstall
 #
@@ -24,6 +28,9 @@ BUNDLE_ID="app.keyfari.Keyfari"
 APPLICATIONS_DIR="${KEYFARI_INSTALL_DIR:-/Applications}"
 DEST="$APPLICATIONS_DIR/Keyfari.app"
 MIN_MACOS_MAJOR=14
+# The last release built for Intel as well as Apple silicon; later ones run on Apple silicon only.
+LAST_INTEL_VERSION="0.6.1"
+INSTALL_URL="https://raw.githubusercontent.com/$REPO/main/install.sh"
 APPCAST_URL="https://hodgekou.github.io/keyfari/appcast.xml"
 
 VERSION=""
@@ -50,6 +57,7 @@ Usage: install.sh [--version vX.Y.Z] [--no-open]
        install.sh --uninstall [--purge]
 
   --version vX.Y.Z   Install a specific macOS release instead of the latest
+                     (Intel Macs: v$LAST_INTEL_VERSION is the last version that runs on them)
   --no-open          Don't open Keyfari after installing
   --uninstall        Remove $DEST
   --purge            With --uninstall, also remove settings and caches
@@ -128,6 +136,36 @@ check_system() {
   local major
   major="$(sw_vers -productVersion | cut -d. -f1)"
   [ "$major" -ge "$MIN_MACOS_MAJOR" ] 2>/dev/null || die "Keyfari needs macOS $MIN_MACOS_MAJOR or later (this Mac: $(sw_vers -productVersion))."
+}
+
+# hw.optional.arm64 is 1 on Apple silicon, also when this shell runs under Rosetta (where uname -m
+# says x86_64). Intel Macs do not have it at all.
+is_apple_silicon() {
+  [ "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" = "1" ]
+}
+
+# Succeeds when version $1 (1.2.3) is newer than version $2.
+version_newer() {
+  local a b i
+  IFS=. read -r -a a <<< "$1"
+  IFS=. read -r -a b <<< "$2"
+  for i in 0 1 2; do
+    if [ "$((10#${a[i]:-0}))" -ne "$((10#${b[i]:-0}))" ]; then
+      [ "$((10#${a[i]:-0}))" -gt "$((10#${b[i]:-0}))" ]
+      return
+    fi
+  done
+  return 1
+}
+
+# Refuses a release that does not run on this Mac, before anything is downloaded.
+check_architecture() {
+  local version="${1#v}"
+  if ! is_apple_silicon && version_newer "$version" "$LAST_INTEL_VERSION"; then
+    die "Keyfari $version runs on Apple silicon only, and this Mac has an Intel processor.
+Keyfari $LAST_INTEL_VERSION is the last version for Intel Macs. To install it, run:
+  curl -fsSL $INSTALL_URL | bash -s -- --version v$LAST_INTEL_VERSION"
+  fi
 }
 
 bundle_id_of() {
@@ -441,8 +479,12 @@ uninstall() {
 install() {
   TMP="$(mktemp -d)"
 
+  if [ -n "$VERSION" ]; then
+    check_architecture "$VERSION"
+  fi
   say "Checking the latest macOS $APP_NAME release…"
   resolve_release
+  check_architecture "$RESOLVED_VERSION"
 
   say "Downloading $APP_NAME ${RESOLVED_VERSION}…"
   curl -fL --proto '=https' --tlsv1.2 --retry 3 --progress-bar -o "$TMP/Keyfari.dmg" "$DMG_URL" \
@@ -460,6 +502,15 @@ install() {
   [ -d "$src" ] && [ ! -L "$src" ] || die "Keyfari.app wasn't found in the disk image."
   [ "$(bundle_id_of "$src")" = "$BUNDLE_ID" ] || die "Unexpected app in the disk image."
   codesign --verify --deep --strict "$src" >/dev/null 2>&1 || die "The app's code signature is invalid."
+  # The version check above relies on LAST_INTEL_VERSION; the binary itself has the last word.
+  if ! is_apple_silicon; then
+    local binary_kind
+    binary_kind="$(file -b "$src/Contents/MacOS/Keyfari" 2>/dev/null || true)"
+    case "$binary_kind" in
+      *x86_64*) ;;
+      *) die "This Keyfari runs on Apple silicon only, and this Mac has an Intel processor. Install Keyfari $LAST_INTEL_VERSION with --version v$LAST_INTEL_VERSION." ;;
+    esac
+  fi
 
   local installed_version
   installed_version="$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$src/Contents/Info.plist" 2>/dev/null || echo "$RESOLVED_VERSION")"
