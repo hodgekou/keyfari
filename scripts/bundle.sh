@@ -10,7 +10,6 @@
 #                          a stable identity from the keychain avoids that.
 #   KEYFARI_VERSION        Version written into the bundle, for example 0.2.0. Defaults to the
 #                          one in Resources/Info.plist.
-#   KEYFARI_UNIVERSAL      Set to 1 to build for both Apple silicon and Intel.
 #   KEYFARI_OUTPUT         Directory that receives Keyfari.app. Defaults to build/.
 set -euo pipefail
 
@@ -28,9 +27,10 @@ identity="${KEYFARI_SIGN_IDENTITY:--}"
 output="${KEYFARI_OUTPUT:-$root/build}"
 app="$output/Keyfari.app"
 
-build_flags=(-c "$configuration")
-if [ "${KEYFARI_UNIVERSAL:-0}" = "1" ]; then
-  build_flags+=(--arch arm64 --arch x86_64)
+# Keyfari runs on Apple silicon only. 0.6.1 is the last version built for Intel as well.
+build_flags=(-c "$configuration" --arch arm64)
+if [ -n "${KEYFARI_UNIVERSAL:-}" ]; then
+  echo "warning: KEYFARI_UNIVERSAL is no longer supported; building for Apple silicon only" >&2
 fi
 
 cd "$root"
