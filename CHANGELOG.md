@@ -4,6 +4,10 @@ All notable changes to Keyfari are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- Keyfari for macOS now runs on Apple silicon only. 0.6.1 is the last version for Intel Macs: it stays available on the releases page, the installer installs it with `--version v0.6.1`, and Intel Macs are no longer offered updates after it.
+
 ## [0.6.1] - 2026-12-01
 
 ### Added
