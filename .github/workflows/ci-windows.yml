@@ -103,12 +103,12 @@ jobs:
         run: dotnet format Keyfari.slnx --verify-no-changes
 
   # ci.yml skips Windows-only changes, so the repository checks that cover windows/ run here too.
-  # They run on macOS because scripts/check-repo.sh also checks the macOS bundle.
+  # scripts/check-repo.sh only reads files, so it needs no Mac and runs on Linux.
   checks:
     name: Repository checks (Windows)
     needs: changes
     if: needs.changes.outputs.relevant == 'true'
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7

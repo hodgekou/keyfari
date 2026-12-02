@@ -75,8 +75,16 @@ for document in README.md CONTRIBUTING.md windows/README.md; do
   )
 done
 
-# The update feed, once there is one, is well-formed.
-if [ -f site/appcast.xml ] && ! xmllint --noout site/appcast.xml 2>/dev/null; then
+# The update feed, once there is one, is well-formed. CI runs these checks on Linux, which may
+# not have xmllint, so Python's parser stands in for it there.
+well_formed_xml() {
+  if command -v xmllint >/dev/null 2>&1; then
+    xmllint --noout "$1" 2>/dev/null
+  else
+    python3 -I -c 'import sys, xml.etree.ElementTree as tree; tree.parse(sys.argv[1])' "$1" 2>/dev/null
+  fi
+}
+if [ -f site/appcast.xml ] && ! well_formed_xml site/appcast.xml; then
   fail "site/appcast.xml is not well-formed XML"
 fi
 
