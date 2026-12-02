@@ -57,7 +57,7 @@ Every pull request that touches more than `windows/` runs two jobs (the Windows 
 - **Build, test and package**, on macOS: the package builds without warnings, the unit tests pass, `scripts/lint.sh` finds nothing to change, and a release build for Apple silicon is assembled, signed ad hoc and packed into a disk image. The image is kept with the run for a week, so a change can be tried without building it.
 - **Check shell scripts and the repository**, on Linux: ShellCheck on `install.sh` and `scripts/*.sh`, and `scripts/check-repo.sh`.
 
-GitHub's macOS runners are sometimes short of capacity, so everything that needs a Mac shares one job.
+GitHub's macOS runners are sometimes short of capacity, so everything that needs a Mac shares one job. When a job waits too long for a runner, GitHub cancels it with "The job was not acquired by Runner"; `.github/workflows/rerun-starved.yml` then re-runs it, up to three times. It leaves runs alone in which a check failed or a job was cancelled for any other reason.
 
 `main` only takes changes through pull requests, and only once **CI result** and **CI for Windows result** pass. Each sums up its workflow: a platform's checks that a change does not need are skipped and count as passed.
 

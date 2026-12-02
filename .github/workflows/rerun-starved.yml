@@ -1,0 +1,79 @@
+name: Re-run jobs that got no runner
+
+# GitHub's hosted macOS runners are sometimes short of capacity: a job that waits about
+# 15 minutes without getting a runner is cancelled with "The job was not acquired by Runner
+# of type hosted even after multiple attempts", and the run fails although nothing ran.
+# This re-runs the failed jobs of such a run, at most three times. It does nothing when a
+# job failed for real or was cancelled for another reason (a newer push, a manual cancel).
+#
+# The workflows listed are the ones with macOS jobs, plus "CI for Windows", whose result main
+# requires. Re-running "Release" and "Update feed" is safe: a job that never got a runner ran
+# none of its steps, so nothing was published or pushed, and a run in which a step failed is
+# never re-run.
+#
+# workflow_run always uses this file from the default branch and runs in this repository's
+# context. It does not check out or run any code from the triggering run; it only reads that
+# run's jobs and annotations and asks the API to re-run it.
+on:
+  workflow_run:
+    workflows: [CI, CI for Windows, Release, Update feed]
+    types: [completed]
+
+permissions:
+  actions: write # re-run the workflow run
+  checks: read # read the job annotations
+
+jobs:
+  rerun:
+    name: Re-run jobs that got no runner
+    if: ${{ github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 4 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Re-run the run if its only problem was a missing runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          # The jobs that sum up a CI workflow for main. They fail whenever a job they sum up
+          # failed or was cancelled, so their own failure says nothing new: a job that really
+          # failed is found by itself, and a cancelled one is looked at below.
+          AGGREGATES: '["CI result", "CI for Windows result"]'
+        run: |
+          # Job names come from the triggering run's workflow file, which a pull request can
+          # change, so nothing printed below may be read as a workflow command.
+          echo "::stop-commands::$(openssl rand -hex 16)"
+
+          jobs="$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100")"
+
+          failed="$(jq -r --argjson aggregates "$AGGREGATES" '
+            .jobs[] | select(.conclusion == "failure")
+            | select(.name as $name | $aggregates | index($name) | not) | .name' <<< "$jobs")"
+          if [ -n "$failed" ]; then
+            echo "These jobs failed for real, so the run is not re-run:"
+            echo "$failed"
+            exit 0
+          fi
+
+          starved=0
+          while IFS=$'\t' read -r id name; do
+            [ -n "$id" ] || continue
+            # A job's id is also its check run id. The messages are read in full before grep
+            # looks at them: grep -q stopping a pipe early would fail it under pipefail.
+            messages="$(gh api "repos/$GH_REPO/check-runs/$id/annotations" --jq '.[].message')"
+            if grep -qF 'was not acquired by Runner' <<< "$messages"; then
+              echo "\"$name\" never got a runner."
+              starved=$((starved + 1))
+            else
+              echo "\"$name\" was cancelled for another reason, so the run is not re-run."
+              exit 0
+            fi
+          done < <(jq -r '.jobs[] | select(.conclusion == "cancelled") | [.id, .name] | @tsv' <<< "$jobs")
+
+          if [ "$starved" -eq 0 ]; then
+            echo "No job waited in vain for a runner; nothing to re-run."
+            exit 0
+          fi
+          echo "$starved job(s) of attempt $ATTEMPT never got a runner; re-running the failed jobs."
+          gh run rerun "$RUN_ID" --failed
