@@ -50,51 +50,55 @@ jobs:
             echo "relevant=false" >> "$GITHUB_OUTPUT"
           fi
 
-  test:
-    name: Build and test
-    needs: changes
-    if: needs.changes.outputs.relevant == 'true'
-    runs-on: macos-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - name: Show the toolchain
-        run: swift --version
-      - name: Build without warnings
-        run: swift build -Xswiftc -warnings-as-errors
-      - name: Test
-        run: scripts/test.sh
-
-  lint:
-    name: Lint and repository checks
-    needs: changes
-    if: needs.changes.outputs.relevant == 'true'
-    runs-on: macos-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - name: Check formatting and style
-        run: scripts/lint.sh
-      - name: Check headers, translations, documented paths and versions
-        run: scripts/check-repo.sh
-
-  package:
-    name: Package the app
+  # Everything that needs a Mac runs in this one job. GitHub's macOS runners are sometimes short
+  # of capacity, and every separate macOS job is one more wait in that queue and one more chance
+  # of being cancelled without having run, so the build, the tests, the style check and the
+  # package share a runner. Each step still says which of them failed.
+  macos:
+    name: Build, test and package
     needs: changes
     if: needs.changes.outputs.relevant == 'true'
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - name: Build the universal app
-        run: KEYFARI_UNIVERSAL=1 scripts/bundle.sh release
+      - name: Show the toolchain
+        id: toolchain
+        run: |
+          swift --version
+          # The cache below is only reused with the same compiler.
+          echo "key=$(swift --version 2>/dev/null | shasum -a 256 | cut -c 1-16)" >> "$GITHUB_OUTPUT"
+      # Only the downloaded dependencies (Sparkle) are cached, not the build products: they do not
+      # change while Package.resolved stays the same, and an old build is never reused by mistake.
+      - name: Cache the Swift package dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .build/artifacts
+            .build/checkouts
+            .build/repositories
+            .build/workspace-state.json
+          key: spm-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.key }}-${{ hashFiles('Package.resolved') }}
+      - name: Build without warnings
+        run: swift build -Xswiftc -warnings-as-errors
+      - name: Test
+        run: scripts/test.sh
+      # The style check needs no build, so it also runs when the build or the tests failed.
+      - name: Check formatting and style
+        if: ${{ !cancelled() }}
+        run: scripts/lint.sh
+      - name: Build the app for Apple silicon
+        run: scripts/bundle.sh release
       - name: Verify the bundle
         run: |
           codesign --verify --deep --strict build/Keyfari.app
           test -d build/Keyfari.app/Contents/Frameworks/Sparkle.framework
           archs="$(lipo -archs build/Keyfari.app/Contents/MacOS/Keyfari)"
           echo "Architectures: $archs"
-          case "$archs" in *arm64*x86_64* | *x86_64*arm64*) ;; *) echo "::error::The app is not universal"; exit 1 ;; esac
+          if [ "$archs" != arm64 ]; then
+            echo "::error::The app is built for $archs instead of Apple silicon (arm64) only"
+            exit 1
+          fi
           plutil -lint build/Keyfari.app/Contents/Info.plist
           test -f build/Keyfari.app/Contents/Resources/AppIcon.icns
           test -f build/Keyfari.app/Contents/Resources/Sounds/Success.wav
@@ -108,8 +112,9 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  # Checks that need no Mac run on Linux, where runners are plentiful.
   scripts:
-    name: Check shell scripts
+    name: Check shell scripts and the repository
     needs: changes
     if: needs.changes.outputs.relevant == 'true'
     runs-on: ubuntu-latest
@@ -118,12 +123,15 @@ jobs:
       - uses: actions/checkout@v7
       - name: Run ShellCheck
         run: shellcheck install.sh scripts/*.sh
+      - name: Check headers, translations, documented paths and versions
+        if: ${{ !cancelled() }}
+        run: scripts/check-repo.sh
 
   # The one check main requires. It passes when every check above passed or was not needed.
   result:
     name: CI result
     if: always()
-    needs: [changes, test, lint, package, scripts]
+    needs: [changes, macos, scripts]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

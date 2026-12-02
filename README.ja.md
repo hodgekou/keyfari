@@ -18,7 +18,13 @@ Keyfari は Vimac や Homerow の代わりに使える、無料のオープン�
 
 ### macOS
 
-Apple シリコンまたは Intel プロセッサ搭載の Mac で、**macOS 14 Sonoma 以降**が必要です。
+Apple シリコン搭載の Mac で、**macOS 14 Sonoma 以降**が必要です。
+
+Intel プロセッサ搭載の Mac に対応する最後のバージョンは 0.6.1 です。[リリースページ](https://github.com/hodgekou/keyfari/releases/tag/v0.6.1)からダウンロードするか、次のコマンドでインストールします。
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/hodgekou/keyfari/main/install.sh | bash -s -- --version v0.6.1
+```
 
 **コマンドひとつでインストール（推奨）**
 

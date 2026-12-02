@@ -18,10 +18,10 @@ scripts/check-repo.sh      # check licence headers, translations, documented pat
 
 ### Packaging locally
 
-To build an optimised app for both Apple silicon and Intel and package it in a disk image, run:
+To build an optimised app for Apple silicon and package it in a disk image, run:
 
 ```sh
-KEYFARI_UNIVERSAL=1 scripts/bundle.sh release
+scripts/bundle.sh release
 scripts/make-dmg.sh build/Keyfari.app build/Keyfari.dmg
 ```
 
@@ -52,12 +52,12 @@ Local builds use ad hoc signing by default. After a rebuild macOS may ask for pe
 
 ## What CI checks
 
-Every pull request that touches more than `windows/` runs four jobs (the Windows checks are [below](#windows)):
+Every pull request that touches more than `windows/` runs two jobs (the Windows checks are [below](#windows)):
 
-- **Build and test**: the package builds without warnings and the unit tests pass.
-- **Lint and repository checks**: `scripts/lint.sh` and `scripts/check-repo.sh`.
-- **Package the app**: a universal release build is assembled, signed ad hoc and packed into a disk image. The image is kept with the run for a week, so a change can be tried without building it.
-- **Check shell scripts**: ShellCheck on `install.sh` and `scripts/*.sh`.
+- **Build, test and package**, on macOS: the package builds without warnings, the unit tests pass, `scripts/lint.sh` finds nothing to change, and a release build for Apple silicon is assembled, signed ad hoc and packed into a disk image. The image is kept with the run for a week, so a change can be tried without building it.
+- **Check shell scripts and the repository**, on Linux: ShellCheck on `install.sh` and `scripts/*.sh`, and `scripts/check-repo.sh`.
+
+GitHub's macOS runners are sometimes short of capacity, so everything that needs a Mac shares one job. When a job waits too long for a runner, GitHub cancels it with "The job was not acquired by Runner"; `.github/workflows/rerun-starved.yml` then re-runs it, up to three times. It leaves runs alone in which a check failed or a job was cancelled for any other reason.
 
 `main` only takes changes through pull requests, and only once **CI result** and **CI for Windows result** pass. Each sums up its workflow: a platform's checks that a change does not need are skipped and count as passed.
 
@@ -105,7 +105,7 @@ iconutil -c icns /tmp/AppIcon.iconset -o Resources/AppIcon.icns
 1. Add a section for the new version to `CHANGELOG.md`, set the same version in `Resources/Info.plist`, and get both onto `main`. `scripts/check-repo.sh` fails when the two disagree.
 2. Tag that commit and push the tag: `git tag v0.2.0 && git push origin v0.2.0`.
 
-The `Release` workflow first checks that the tag has a section in the changelog, then builds a universal app, packs it into a disk image together with a `.sha256` checksum file, publishes a GitHub release with that section as its notes, and runs `scripts/publish-feed.sh` to sign the update and add it to `site/appcast.xml`.
+The `Release` workflow first checks that the tag has a section in the changelog, then builds the app for Apple silicon, packs it into a disk image together with a `.sha256` checksum file, publishes a GitHub release with that section as its notes, and runs `scripts/publish-feed.sh` to sign the update and add it to `site/appcast.xml`.
 
 ### The deploy key
 

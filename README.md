@@ -18,7 +18,13 @@ Keyfari is a free, open-source alternative to Vimac and Homerow. It also lets yo
 
 ### macOS
 
-Requires **macOS 14 Sonoma or later** on Apple silicon or Intel.
+Requires **macOS 14 Sonoma or later** on a Mac with Apple silicon.
+
+Keyfari 0.6.1 is the last version for Intel Macs. Download it from [its release page](https://github.com/hodgekou/keyfari/releases/tag/v0.6.1), or install it with:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/hodgekou/keyfari/main/install.sh | bash -s -- --version v0.6.1
+```
 
 **One command (recommended)**
 

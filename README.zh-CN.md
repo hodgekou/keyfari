@@ -18,7 +18,13 @@ Keyfari 是 Vimac 和 Homerow 的免费开源替代工具。你还可以按名�
 
 ### macOS
 
-支持搭载 Apple 芯片或 Intel 处理器的 Mac，需要 **macOS 14 Sonoma 或更高版本**。
+支持搭载 Apple 芯片的 Mac，需要 **macOS 14 Sonoma 或更高版本**。
+
+0.6.1 是支持 Intel 处理器 Mac 的最后一个版本。可以在[它的发行页面](https://github.com/hodgekou/keyfari/releases/tag/v0.6.1)下载，或用以下命令安装：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/hodgekou/keyfari/main/install.sh | bash -s -- --version v0.6.1
+```
 
 **一行命令安装（推荐）**
 
